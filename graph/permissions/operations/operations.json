@@ -1,8 +1,8 @@
 {
   "source": {
     "repo": "microsoftgraph/microsoft-graph-docs-contrib",
-    "commit": "02cb3eb0ca9f3f278a8ffa934a1304f640e6e792",
-    "commitDate": "2026-10-26T13:31:32Z",
+    "commit": "b3f17d6c390add0437ac482cf8f9f849f8a5eb60",
+    "commitDate": "2026-11-24T00:43:06Z",
     "license": "Documentation: CC BY 4.0 (the file LICENSE in that repo). Give credit to Microsoft when you use the data."
   },
   "pages": {
@@ -94,6 +94,9 @@
       "delegated": {
         "least": [
           "Application.ReadWrite.All"
+        ],
+        "higher": [
+          "HardDeletionSetting.ReadWrite.Enable"
         ]
       },
       "application": {
@@ -101,7 +104,8 @@
           "Application.ReadWrite.OwnedBy"
         ],
         "higher": [
-          "Application.ReadWrite.All"
+          "Application.ReadWrite.All",
+          "HardDeletionSetting.ReadWrite.Enable"
         ]
       }
     },
@@ -150,6 +154,119 @@
           }
         }
       ]
+    },
+    "domain-delete": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Domain.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Domain.ReadWrite.All"
+        ]
+      }
+    },
+    "domain-get": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Domain.Read.All"
+        ],
+        "higher": [
+          "Domain.ReadWrite.All",
+          "Directory.Read.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Domain.Read.All"
+        ],
+        "higher": [
+          "Domain.ReadWrite.All",
+          "Directory.Read.All"
+        ]
+      }
+    },
+    "domain-list": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Domain.Read.All"
+        ],
+        "higher": [
+          "Domain.ReadWrite.All",
+          "Directory.Read.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Domain.Read.All"
+        ],
+        "higher": [
+          "Domain.ReadWrite.All",
+          "Directory.Read.All"
+        ]
+      }
+    },
+    "domain-list-verificationdnsrecords": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Domain.Read.All"
+        ],
+        "higher": [
+          "Domain.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Domain.Read.All"
+        ],
+        "higher": [
+          "Domain.ReadWrite.All"
+        ]
+      }
+    },
+    "domain-post-domains": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Domain.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Domain.ReadWrite.All"
+        ]
+      }
+    },
+    "domain-update": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Domain.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Domain.ReadWrite.All"
+        ]
+      }
+    },
+    "domain-verify": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Domain.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Domain.ReadWrite.All"
+        ]
+      }
     },
     "drive-get": {
       "table": true,
@@ -783,7 +900,8 @@
           "Directory.ReadWrite.All",
           "Group-PreferredDataLocation.ReadWrite.All",
           "Group.ManageProtection.All",
-          "Group.ReadWrite.All"
+          "Group.ReadWrite.All",
+          "HardDeletionSetting.ReadWrite.Enable"
         ]
       },
       "application": {
@@ -794,7 +912,8 @@
           "Directory.ReadWrite.All",
           "Group-PreferredDataLocation.ReadWrite.All",
           "Group.ManageProtection.All",
-          "Group.ReadWrite.All"
+          "Group.ReadWrite.All",
+          "HardDeletionSetting.ReadWrite.Enable"
         ]
       }
     },
@@ -954,6 +1073,173 @@
       },
       "application": {
         "least": [
+          "Organization.ReadWrite.All"
+        ]
+      }
+    },
+    "organizationalbranding-delete": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        "higher": [
+          "Organization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "OrganizationalBranding.ReadWrite.All"
+        ]
+      }
+    },
+    "organizationalbranding-get": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "User.Read"
+        ],
+        "higher": [
+          "Organization.Read.All",
+          "Organization.ReadWrite.All",
+          "OrganizationalBranding.Read.All",
+          "OrganizationalBranding.ReadWrite.All",
+          "User.Read.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "OrganizationalBranding.Read.All"
+        ],
+        "higher": [
+          "Organization.Read.All",
+          "Organization.ReadWrite.All",
+          "OrganizationalBranding.ReadWrite.All"
+        ]
+      }
+    },
+    "organizationalbranding-list-localizations": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "User.Read"
+        ],
+        "higher": [
+          "Organization.Read.All",
+          "Organization.ReadWrite.All",
+          "OrganizationalBranding.Read.All",
+          "OrganizationalBranding.ReadWrite.All",
+          "User.Read.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "OrganizationalBranding.Read.All"
+        ],
+        "higher": [
+          "Organization.Read.All",
+          "Organization.ReadWrite.All",
+          "OrganizationalBranding.ReadWrite.All"
+        ]
+      }
+    },
+    "organizationalbranding-post-localizations": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        "higher": [
+          "Organization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        "higher": [
+          "Organization.ReadWrite.All"
+        ]
+      }
+    },
+    "organizationalbranding-update": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        "higher": [
+          "Organization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        "higher": [
+          "Organization.ReadWrite.All"
+        ]
+      }
+    },
+    "organizationalbrandinglocalization-delete": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        "higher": [
+          "Organization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        "higher": [
+          "Organization.ReadWrite.All"
+        ]
+      }
+    },
+    "organizationalbrandinglocalization-get": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "User.Read"
+        ],
+        "higher": [
+          "Organization.Read.All",
+          "Organization.ReadWrite.All",
+          "OrganizationalBranding.Read.All",
+          "OrganizationalBranding.ReadWrite.All",
+          "User.Read.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "OrganizationalBranding.Read.All"
+        ],
+        "higher": [
+          "Organization.Read.All",
+          "Organization.ReadWrite.All",
+          "OrganizationalBranding.ReadWrite.All"
+        ]
+      }
+    },
+    "organizationalbrandinglocalization-update": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        "higher": [
+          "Organization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "OrganizationalBranding.ReadWrite.All"
+        ],
+        "higher": [
           "Organization.ReadWrite.All"
         ]
       }
@@ -1282,7 +1568,8 @@
         ],
         "higher": [
           "AgentIdentity.ReadWrite.All",
-          "Directory.ReadWrite.All"
+          "Directory.ReadWrite.All",
+          "HardDeletionSetting.ReadWrite.Enable"
         ]
       },
       "application": {
@@ -1292,7 +1579,8 @@
         "higher": [
           "AgentIdentity.ReadWrite.All",
           "Application.ReadWrite.All",
-          "Directory.ReadWrite.All"
+          "Directory.ReadWrite.All",
+          "HardDeletionSetting.ReadWrite.Enable"
         ]
       }
     },
@@ -5107,6 +5395,222 @@
         }
       ]
     },
+    "synchronization-serviceprincipal-put-synchronization": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Synchronization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Application.ReadWrite.OwnedBy"
+        ],
+        "higher": [
+          "Synchronization.ReadWrite.All"
+        ]
+      }
+    },
+    "synchronization-synchronization-list-jobs": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Synchronization.Read.All"
+        ],
+        "higher": [
+          "Synchronization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Application.ReadWrite.OwnedBy"
+        ],
+        "higher": [
+          "Synchronization.Read.All",
+          "Synchronization.ReadWrite.All"
+        ]
+      }
+    },
+    "synchronization-synchronization-list-templates": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Synchronization.Read.All"
+        ],
+        "higher": [
+          "Synchronization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Application.ReadWrite.OwnedBy"
+        ],
+        "higher": [
+          "Synchronization.Read.All",
+          "Synchronization.ReadWrite.All"
+        ]
+      }
+    },
+    "synchronization-synchronization-post-jobs": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Synchronization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Application.ReadWrite.OwnedBy"
+        ],
+        "higher": [
+          "Synchronization.ReadWrite.All"
+        ]
+      }
+    },
+    "synchronization-synchronizationjob-delete": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Synchronization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Application.ReadWrite.OwnedBy"
+        ],
+        "higher": [
+          "Synchronization.ReadWrite.All"
+        ]
+      }
+    },
+    "synchronization-synchronizationjob-get": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Synchronization.Read.All"
+        ],
+        "higher": [
+          "Synchronization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Application.ReadWrite.OwnedBy"
+        ],
+        "higher": [
+          "Synchronization.Read.All",
+          "Synchronization.ReadWrite.All"
+        ]
+      }
+    },
+    "synchronization-synchronizationjob-pause": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Synchronization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Application.ReadWrite.OwnedBy"
+        ],
+        "higher": [
+          "Synchronization.ReadWrite.All"
+        ]
+      }
+    },
+    "synchronization-synchronizationjob-restart": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Synchronization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Application.ReadWrite.OwnedBy"
+        ],
+        "higher": [
+          "Synchronization.ReadWrite.All"
+        ]
+      }
+    },
+    "synchronization-synchronizationjob-start": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Synchronization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Application.ReadWrite.OwnedBy"
+        ],
+        "higher": [
+          "Synchronization.ReadWrite.All"
+        ]
+      }
+    },
+    "synchronization-synchronizationjob-validatecredentials": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Synchronization.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Application.ReadWrite.OwnedBy"
+        ],
+        "higher": [
+          "Synchronization.ReadWrite.All"
+        ]
+      }
+    },
+    "synchronization-synchronizationschema-get": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Synchronization.Read.All"
+        ],
+        "higher": [
+          "Synchronization.ReadWrite.All",
+          "CustomSecAttributeProvisioning.Read.All",
+          "CustomSecAttributeProvisioning.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "CustomSecAttributeProvisioning.Read.All"
+        ],
+        "higher": [
+          "Application.ReadWrite.OwnedBy",
+          "CustomSecAttributeProvisioning.ReadWrite.All",
+          "Synchronization.Read.All",
+          "Synchronization.ReadWrite.All"
+        ]
+      }
+    },
+    "synchronization-synchronizationschema-update": {
+      "table": true,
+      "delegated": {
+        "least": [
+          "Synchronization.ReadWrite.All"
+        ],
+        "higher": [
+          "CustomSecAttributeProvisioning.ReadWrite.All"
+        ]
+      },
+      "application": {
+        "least": [
+          "Application.ReadWrite.OwnedBy"
+        ],
+        "higher": [
+          "CustomSecAttributeProvisioning.ReadWrite.All",
+          "Synchronization.ReadWrite.All"
+        ]
+      }
+    },
     "user-delete": {
       "table": true,
       "delegated": {
@@ -5443,16 +5947,22 @@
   },
   "routes": {
     "DELETE /v1.0/applications/{id}": "application-delete",
+    "DELETE /v1.0/domains/{id}": "domain-delete",
     "DELETE /v1.0/drives/{drive}/items/{item}": "driveitem-delete",
     "DELETE /v1.0/groups/{id}": "group-delete",
     "DELETE /v1.0/groups/{id}/drive/items/{item}": "driveitem-delete",
     "DELETE /v1.0/groups/{id}/members/{member}/$ref": "group-delete-members",
     "DELETE /v1.0/groups/{id}/owners/{owner}/$ref": "group-delete-owners",
+    "DELETE /v1.0/me/drive/items/{item}": "driveitem-delete",
+    "DELETE /v1.0/me/manager/$ref": "user-delete-manager",
     "DELETE /v1.0/oauth2PermissionGrants/{id}": "oauth2permissiongrant-delete",
+    "DELETE /v1.0/organization/{id}/branding": "organizationalbranding-delete",
+    "DELETE /v1.0/organization/{id}/branding/localizations/{locale}": "organizationalbrandinglocalization-delete",
     "DELETE /v1.0/places/{id}": "place-delete",
     "DELETE /v1.0/servicePrincipals/{id}": "serviceprincipal-delete",
     "DELETE /v1.0/servicePrincipals/{id}/appRoleAssignedTo/{assignmentId}": "serviceprincipal-delete-approleassignedto",
     "DELETE /v1.0/servicePrincipals/{id}/appRoleAssignments/{assignmentId}": "serviceprincipal-delete-approleassignments",
+    "DELETE /v1.0/servicePrincipals/{id}/synchronization/jobs/{jobId}": "synchronization-synchronizationjob-delete",
     "DELETE /v1.0/sites/{id}/drive/items/{item}": "driveitem-delete",
     "DELETE /v1.0/subscriptions/{id}": "subscription-delete",
     "DELETE /v1.0/users/{id}": "user-delete",
@@ -5461,6 +5971,10 @@
     "GET /v1.0/applications": "application-list",
     "GET /v1.0/applications/$count": "application-list",
     "GET /v1.0/applications/{id}": "application-get",
+    "GET /v1.0/domains": "domain-list",
+    "GET /v1.0/domains/$count": "domain-list",
+    "GET /v1.0/domains/{id}": "domain-get",
+    "GET /v1.0/domains/{id}/verificationDnsRecords": "domain-list-verificationdnsrecords",
     "GET /v1.0/drives/{drive}": "drive-get",
     "GET /v1.0/drives/{drive}/items/{item}": "driveitem-get",
     "GET /v1.0/drives/{drive}/items/{item}/children": "driveitem-list-children",
@@ -5514,6 +6028,11 @@
     "GET /v1.0/organization": "organization-list",
     "GET /v1.0/organization/$count": "organization-list",
     "GET /v1.0/organization/{id}": "organization-get",
+    "GET /v1.0/organization/{id}/branding": "organizationalbranding-get",
+    "GET /v1.0/organization/{id}/branding/localizations": "organizationalbranding-list-localizations",
+    "GET /v1.0/organization/{id}/branding/localizations/$count": "organizationalbranding-list-localizations",
+    "GET /v1.0/organization/{id}/branding/localizations/{locale}": "organizationalbrandinglocalization-get",
+    "GET /v1.0/organization/{id}/branding/localizations/{locale}/bannerLogo": "organizationalbranding-get",
     "GET /v1.0/places/microsoft.graph.building": "place-list",
     "GET /v1.0/places/microsoft.graph.desk": "place-list",
     "GET /v1.0/places/microsoft.graph.floor": "place-list",
@@ -5537,6 +6056,10 @@
     "GET /v1.0/servicePrincipals/{id}/appRoleAssignments": "serviceprincipal-list-approleassignments",
     "GET /v1.0/servicePrincipals/{id}/appRoleAssignments/$count": "serviceprincipal-list-approleassignments",
     "GET /v1.0/servicePrincipals/{id}/appRoleAssignments/{assignmentId}": "approleassignment-get",
+    "GET /v1.0/servicePrincipals/{id}/synchronization/jobs": "synchronization-synchronization-list-jobs",
+    "GET /v1.0/servicePrincipals/{id}/synchronization/jobs/{jobId}": "synchronization-synchronizationjob-get",
+    "GET /v1.0/servicePrincipals/{id}/synchronization/jobs/{jobId}/schema": "synchronization-synchronizationschema-get",
+    "GET /v1.0/servicePrincipals/{id}/synchronization/templates": "synchronization-synchronization-list-templates",
     "GET /v1.0/sites": "site-list",
     "GET /v1.0/sites/getAllSites()": "site-getallsites",
     "GET /v1.0/sites/{id}": "site-get",
@@ -5570,6 +6093,7 @@
     "GET /v1.0/users/{id}/transitiveMemberOf/$count": "user-list-transitivememberof",
     "GET /v1.0/users/{id}/transitiveMemberOf/microsoft.graph.group": "user-list-transitivememberof",
     "PATCH /v1.0/applications/{id}": "application-update",
+    "PATCH /v1.0/domains/{id}": "domain-update",
     "PATCH /v1.0/drives/{drive}/items/{item}": "driveitem-update",
     "PATCH /v1.0/groups/{id}": "group-update",
     "PATCH /v1.0/groups/{id}/drive/items/{item}": "driveitem-update",
@@ -5577,13 +6101,18 @@
     "PATCH /v1.0/me/drive/items/{item}": "driveitem-update",
     "PATCH /v1.0/oauth2PermissionGrants/{id}": "oauth2permissiongrant-update",
     "PATCH /v1.0/organization/{id}": "organization-update",
+    "PATCH /v1.0/organization/{id}/branding": "organizationalbranding-update",
+    "PATCH /v1.0/organization/{id}/branding/localizations/{locale}": "organizationalbrandinglocalization-update",
     "PATCH /v1.0/places/{id}": "place-update",
     "PATCH /v1.0/servicePrincipals/{id}": "serviceprincipal-update",
+    "PATCH /v1.0/servicePrincipals/{id}/synchronization/jobs/{jobId}/schema": "synchronization-synchronizationschema-update",
     "PATCH /v1.0/sites/{id}/drive/items/{item}": "driveitem-update",
     "PATCH /v1.0/subscriptions/{id}": "subscription-update",
     "PATCH /v1.0/users/{id}": "user-update",
     "PATCH /v1.0/users/{id}/drive/items/{item}": "driveitem-update",
     "POST /v1.0/applications": "application-post-applications",
+    "POST /v1.0/domains": "domain-post-domains",
+    "POST /v1.0/domains/{id}/verify": "domain-verify",
     "POST /v1.0/drives/{drive}/items/{item}/children": "driveitem-post-children",
     "POST /v1.0/groups": "group-post-groups",
     "POST /v1.0/groups/{id}/drive/items/{item}/children": "driveitem-post-children",
@@ -5591,10 +6120,16 @@
     "POST /v1.0/groups/{id}/owners/$ref": "group-post-owners",
     "POST /v1.0/me/drive/items/{item}/children": "driveitem-post-children",
     "POST /v1.0/oauth2PermissionGrants": "oauth2permissiongrant-post",
+    "POST /v1.0/organization/{id}/branding/localizations": "organizationalbranding-post-localizations",
     "POST /v1.0/places": "place-post",
     "POST /v1.0/servicePrincipals": "serviceprincipal-post-serviceprincipals",
     "POST /v1.0/servicePrincipals/{id}/appRoleAssignedTo": "serviceprincipal-post-approleassignedto",
     "POST /v1.0/servicePrincipals/{id}/appRoleAssignments": "serviceprincipal-post-approleassignments",
+    "POST /v1.0/servicePrincipals/{id}/synchronization/jobs": "synchronization-synchronization-post-jobs",
+    "POST /v1.0/servicePrincipals/{id}/synchronization/jobs/{jobId}/pause": "synchronization-synchronizationjob-pause",
+    "POST /v1.0/servicePrincipals/{id}/synchronization/jobs/{jobId}/restart": "synchronization-synchronizationjob-restart",
+    "POST /v1.0/servicePrincipals/{id}/synchronization/jobs/{jobId}/start": "synchronization-synchronizationjob-start",
+    "POST /v1.0/servicePrincipals/{id}/synchronization/jobs/{jobId}/validateCredentials": "synchronization-synchronizationjob-validatecredentials",
     "POST /v1.0/sites/{id}/drive/items/{item}/children": "driveitem-post-children",
     "POST /v1.0/subscriptions": "subscription-post-subscriptions",
     "POST /v1.0/users": "user-post-users",
@@ -5603,12 +6138,17 @@
     "PUT /v1.0/groups/{id}/drive/items/{item}/content": "driveitem-put-content",
     "PUT /v1.0/me/drive/items/{item}/content": "driveitem-put-content",
     "PUT /v1.0/me/manager/$ref": "user-post-manager",
+    "PUT /v1.0/organization/{id}/branding/localizations/{locale}/bannerLogo": "organizationalbrandinglocalization-update",
+    "PUT /v1.0/servicePrincipals/{id}/synchronization/jobs/{jobId}/schema": "synchronization-synchronizationschema-update",
+    "PUT /v1.0/servicePrincipals/{id}/synchronization/secrets": "synchronization-serviceprincipal-put-synchronization",
     "PUT /v1.0/sites/{id}/drive/items/{item}/content": "driveitem-put-content",
     "PUT /v1.0/users/{id}/drive/items/{item}/content": "driveitem-put-content",
     "PUT /v1.0/users/{id}/manager/$ref": "user-post-manager"
   },
   "inherited": {
+    "DELETE /v1.0/me/manager/$ref": "DELETE /v1.0/users/{id}/manager/$ref",
     "GET /v1.0/applications/$count": "GET /v1.0/applications",
+    "GET /v1.0/domains/$count": "GET /v1.0/domains",
     "GET /v1.0/groups/$count": "GET /v1.0/groups",
     "GET /v1.0/groups/{id}/memberOf/$count": "GET /v1.0/groups/{id}/memberOf",
     "GET /v1.0/groups/{id}/members/$count": "GET /v1.0/groups/{id}/members",
@@ -5624,6 +6164,7 @@
     "GET /v1.0/me/transitiveMemberOf/microsoft.graph.group": "GET /v1.0/me/transitiveMemberOf",
     "GET /v1.0/oauth2PermissionGrants/$count": "GET /v1.0/oauth2PermissionGrants",
     "GET /v1.0/organization/$count": "GET /v1.0/organization",
+    "GET /v1.0/organization/{id}/branding/localizations/$count": "GET /v1.0/organization/{id}/branding/localizations",
     "GET /v1.0/servicePrincipals/$count": "GET /v1.0/servicePrincipals",
     "GET /v1.0/servicePrincipals/{id}/appRoleAssignedTo/$count": "GET /v1.0/servicePrincipals/{id}/appRoleAssignedTo",
     "GET /v1.0/servicePrincipals/{id}/appRoleAssignments/$count": "GET /v1.0/servicePrincipals/{id}/appRoleAssignments",
@@ -5637,6 +6178,14 @@
   "noPage": [
     "DELETE /v1.0/drives/{drive}/root:/{rest...}",
     "DELETE /v1.0/groups/{id}/drive/root:/{rest...}",
+    "DELETE /v1.0/me/drive/root:/{rest...}",
+    "DELETE /v1.0/organization/{id}/branding/localizations/{locale}/backgroundImage",
+    "DELETE /v1.0/organization/{id}/branding/localizations/{locale}/bannerLogo",
+    "DELETE /v1.0/organization/{id}/branding/localizations/{locale}/customCSS",
+    "DELETE /v1.0/organization/{id}/branding/localizations/{locale}/favicon",
+    "DELETE /v1.0/organization/{id}/branding/localizations/{locale}/headerLogo",
+    "DELETE /v1.0/organization/{id}/branding/localizations/{locale}/squareLogo",
+    "DELETE /v1.0/organization/{id}/branding/localizations/{locale}/squareLogoDark",
     "DELETE /v1.0/sites/{id}/drive/root:/{rest...}",
     "DELETE /v1.0/users/{id}/drive/root:/{rest...}",
     "GET /v1.0/$metadata",
@@ -5647,6 +6196,19 @@
     "GET /v1.0/groups/{id}/sites/{site}",
     "GET /v1.0/me/drive/root",
     "GET /v1.0/me/drive/root/children",
+    "GET /v1.0/organization/{id}/branding/backgroundImage",
+    "GET /v1.0/organization/{id}/branding/bannerLogo",
+    "GET /v1.0/organization/{id}/branding/customCSS",
+    "GET /v1.0/organization/{id}/branding/favicon",
+    "GET /v1.0/organization/{id}/branding/headerLogo",
+    "GET /v1.0/organization/{id}/branding/localizations/{locale}/backgroundImage",
+    "GET /v1.0/organization/{id}/branding/localizations/{locale}/customCSS",
+    "GET /v1.0/organization/{id}/branding/localizations/{locale}/favicon",
+    "GET /v1.0/organization/{id}/branding/localizations/{locale}/headerLogo",
+    "GET /v1.0/organization/{id}/branding/localizations/{locale}/squareLogo",
+    "GET /v1.0/organization/{id}/branding/localizations/{locale}/squareLogoDark",
+    "GET /v1.0/organization/{id}/branding/squareLogo",
+    "GET /v1.0/organization/{id}/branding/squareLogoDark",
     "GET /v1.0/sites/{host}/{path...}",
     "GET /v1.0/sites/{id}/drive/root",
     "GET /v1.0/sites/{id}/drive/root/children",
@@ -5675,6 +6237,12 @@
     "PUT /v1.0/groups/{id}/drive/root:/{rest...}",
     "PUT /v1.0/me/drive/items/{item}/{rest...}",
     "PUT /v1.0/me/drive/root:/{rest...}",
+    "PUT /v1.0/organization/{id}/branding/localizations/{locale}/backgroundImage",
+    "PUT /v1.0/organization/{id}/branding/localizations/{locale}/customCSS",
+    "PUT /v1.0/organization/{id}/branding/localizations/{locale}/favicon",
+    "PUT /v1.0/organization/{id}/branding/localizations/{locale}/headerLogo",
+    "PUT /v1.0/organization/{id}/branding/localizations/{locale}/squareLogo",
+    "PUT /v1.0/organization/{id}/branding/localizations/{locale}/squareLogoDark",
     "PUT /v1.0/sites/{id}/drive/items/{item}/{rest...}",
     "PUT /v1.0/sites/{id}/drive/root:/{rest...}",
     "PUT /v1.0/users/{id}/drive/items/{item}/{rest...}",

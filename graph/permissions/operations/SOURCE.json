@@ -1,7 +1,7 @@
 {
-  "commit": "02cb3eb0ca9f3f278a8ffa934a1304f640e6e792",
-  "commitDate": "2026-10-26T13:31:32Z",
-  "fetchedDate": "2026-11-09",
+  "commit": "b3f17d6c390add0437ac482cf8f9f849f8a5eb60",
+  "commitDate": "2026-11-24T00:43:06Z",
+  "fetchedDate": "2026-11-27",
   "files": [
     {
       "path": "api-reference/v1.0/api/application-delete.md",
@@ -32,6 +32,41 @@
       "path": "api-reference/v1.0/api/approleassignment-get.md",
       "bytes": 10582,
       "sha256": "afb550bfc56643e556dad375aed4af7d45659a7ec926e96b138bdaee62a873ef"
+    },
+    {
+      "path": "api-reference/v1.0/api/domain-delete.md",
+      "bytes": 3987,
+      "sha256": "caf9a2d4cbced4a1a506257bc650d2d2eca1d515c32734fceb6ffe09bf6b9e8b"
+    },
+    {
+      "path": "api-reference/v1.0/api/domain-get.md",
+      "bytes": 4439,
+      "sha256": "965e583181e7794177ee7cb9a97c429fa4e4cdfa8992a0a72470046038059d80"
+    },
+    {
+      "path": "api-reference/v1.0/api/domain-list-verificationdnsrecords.md",
+      "bytes": 5340,
+      "sha256": "ee3b369e0b9d1c53e0dd6b01222465687496558ba344292a978b3889709cc6fb"
+    },
+    {
+      "path": "api-reference/v1.0/api/domain-list.md",
+      "bytes": 4505,
+      "sha256": "82bbbeaac68cbf4aec058eb2e00f87bbb12c6337c1099f98872ea7b15de28554"
+    },
+    {
+      "path": "api-reference/v1.0/api/domain-post-domains.md",
+      "bytes": 4844,
+      "sha256": "3da39e421d783443840263e7193e7e0020de2ca4c2345611f1eec5c367e9990b"
+    },
+    {
+      "path": "api-reference/v1.0/api/domain-update.md",
+      "bytes": 4399,
+      "sha256": "a7e5a5403e919752ebf195f2bf487396be9c5bb080f48377ff5ea9ed502b77ef"
+    },
+    {
+      "path": "api-reference/v1.0/api/domain-verify.md",
+      "bytes": 5196,
+      "sha256": "104f950eeaf1c68377fdf51f05c867687849e15c85a3a99cef27f9cac08e256d"
     },
     {
       "path": "api-reference/v1.0/api/drive-get.md",
@@ -199,6 +234,46 @@
       "sha256": "62e937a73ae1aab6f8e3bd24607f6d185d0c11c11f9ec5d0bc4caa215cee701b"
     },
     {
+      "path": "api-reference/v1.0/api/organizationalbranding-delete.md",
+      "bytes": 3814,
+      "sha256": "8d8c6fb1f8481ffbd4ed6cd44672b5f71d3f16186c52abce23d1ac23b09952eb"
+    },
+    {
+      "path": "api-reference/v1.0/api/organizationalbranding-get.md",
+      "bytes": 14429,
+      "sha256": "7d2c4a16873f10deaef146869bd60cfed6a1ad9ec6348a82c76cca60e75312b8"
+    },
+    {
+      "path": "api-reference/v1.0/api/organizationalbranding-list-localizations.md",
+      "bytes": 5856,
+      "sha256": "c0e16538f282b3f6737f2a6703d04e72b2f4f4282c5e7e7bea4a893f21c1662c"
+    },
+    {
+      "path": "api-reference/v1.0/api/organizationalbranding-post-localizations.md",
+      "bytes": 6437,
+      "sha256": "ea83792a815a29d49a090e948c7914023711cd30bf6dd4bda522e3bbb66decf2"
+    },
+    {
+      "path": "api-reference/v1.0/api/organizationalbranding-update.md",
+      "bytes": 11866,
+      "sha256": "2071fc927382827bc2af232ed28022aac68856aebb2d8ef4e029c0b94f593595"
+    },
+    {
+      "path": "api-reference/v1.0/api/organizationalbrandinglocalization-delete.md",
+      "bytes": 4068,
+      "sha256": "ddca4e9213596e390f53e904117e4603a663277a71c60a0a326012f0d6ee2620"
+    },
+    {
+      "path": "api-reference/v1.0/api/organizationalbrandinglocalization-get.md",
+      "bytes": 11294,
+      "sha256": "d024461fceff5a1a91c435f46067a4cb1799ccac5ee3a29d60def666d2e25b66"
+    },
+    {
+      "path": "api-reference/v1.0/api/organizationalbrandinglocalization-update.md",
+      "bytes": 11324,
+      "sha256": "d5de748339ad0288a324260f14e8aafb5150b0e45d670c23983f790453d6b174"
+    },
+    {
       "path": "api-reference/v1.0/api/place-delete.md",
       "bytes": 3705,
       "sha256": "504be40596b838dc9187c92103ed74aad3cabb2a151de1c25446cfea045a5320"
@@ -329,6 +404,66 @@
       "sha256": "38237524a2f94262a1b55fd85e49ec59dfdb5e1547da79af4c7da098aa9d3095"
     },
     {
+      "path": "api-reference/v1.0/api/synchronization-serviceprincipal-put-synchronization.md",
+      "bytes": 4829,
+      "sha256": "cb31e632873447c1610a91aa2441dd46eb596a4ca35041ec2936bbebb539d8be"
+    },
+    {
+      "path": "api-reference/v1.0/api/synchronization-synchronization-list-jobs.md",
+      "bytes": 4985,
+      "sha256": "c9e0eb216fea559f9e37c806330b7c9ec533e860aa1007e8057af9f4a6691340"
+    },
+    {
+      "path": "api-reference/v1.0/api/synchronization-synchronization-list-templates.md",
+      "bytes": 4706,
+      "sha256": "900d305ace03b9867dd1205b9dcf3721c934c5ee5c6218ad8646ae5129e250a4"
+    },
+    {
+      "path": "api-reference/v1.0/api/synchronization-synchronization-post-jobs.md",
+      "bytes": 5695,
+      "sha256": "5d5c87786d33909c8e919ea2c22556118132fb15d5df599aaee2ae63e34561c7"
+    },
+    {
+      "path": "api-reference/v1.0/api/synchronization-synchronizationjob-delete.md",
+      "bytes": 4075,
+      "sha256": "7381ea30993ffbcf78633943743e2f4379be9e38ffc44838466a46f7108e5318"
+    },
+    {
+      "path": "api-reference/v1.0/api/synchronization-synchronizationjob-get.md",
+      "bytes": 5520,
+      "sha256": "5ee5249eff738a31e3b21eb65a164d2e4c8a0077fee46427619b108c5a5d2db6"
+    },
+    {
+      "path": "api-reference/v1.0/api/synchronization-synchronizationjob-pause.md",
+      "bytes": 4230,
+      "sha256": "bb0cf12b37a141d8056bb9e0573187f4d789fa3af16463b030cc306e38b88f12"
+    },
+    {
+      "path": "api-reference/v1.0/api/synchronization-synchronizationjob-restart.md",
+      "bytes": 4703,
+      "sha256": "d38aa15edd2b32d6d66b8d9f3f8405a210d5dad055d744fbd8b240b65a4f11c5"
+    },
+    {
+      "path": "api-reference/v1.0/api/synchronization-synchronizationjob-start.md",
+      "bytes": 4444,
+      "sha256": "a1e9149f27927df8f9c9d81fb92ad0045feed1bdf9cfc143f5e86c3353dd0f46"
+    },
+    {
+      "path": "api-reference/v1.0/api/synchronization-synchronizationjob-validatecredentials.md",
+      "bytes": 3510,
+      "sha256": "b0c4e5ca5431e5773bb403a09e9e46269b95d7b1127ed7542873178f34e534b1"
+    },
+    {
+      "path": "api-reference/v1.0/api/synchronization-synchronizationschema-get.md",
+      "bytes": 5613,
+      "sha256": "b050d83597fd671cb708f6f7d152da25c609828e383503ceb36b4e44f45471b3"
+    },
+    {
+      "path": "api-reference/v1.0/api/synchronization-synchronizationschema-update.md",
+      "bytes": 8334,
+      "sha256": "d64a23436837390c31f683f8092c839fbaf3a3fc40c200d583f317cc66e3c6aa"
+    },
+    {
       "path": "api-reference/v1.0/api/user-delete-manager.md",
       "bytes": 3539,
       "sha256": "cd99040d471d9290045678542a96d5a4fa64741d74b21ef7b5d07df676077897"
@@ -415,8 +550,43 @@
     },
     {
       "path": "api-reference/v1.0/includes/permissions/application-update-permissions.md",
-      "bytes": 443,
-      "sha256": "f124f253c720bf67924025c71a5d34294216302af911824fa86a3e47b99508d9"
+      "bytes": 503,
+      "sha256": "e6ef5f52a85090d2153afdb47291c5a2623082e8e7bf52ae9438f340fe296abc"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/domain-delete-permissions.md",
+      "bytes": 407,
+      "sha256": "2060b4af41af13909de524c04c38d1956954c52420b0aef1852dacab27764980"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/domain-get-permissions.md",
+      "bytes": 449,
+      "sha256": "f3e4afbfe11d6767821afecafc83ae30ad5e01f6c669a82d18b45813168f7ea9"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/domain-list-permissions.md",
+      "bytes": 449,
+      "sha256": "f3e4afbfe11d6767821afecafc83ae30ad5e01f6c669a82d18b45813168f7ea9"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/domain-list-verificationdnsrecords-permissions.md",
+      "bytes": 409,
+      "sha256": "41145e79c868d46822e2baa9a87f985886e1dfc4393dd9daae2f2a2f08966205"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/domain-post-domains-permissions.md",
+      "bytes": 407,
+      "sha256": "2060b4af41af13909de524c04c38d1956954c52420b0aef1852dacab27764980"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/domain-update-permissions.md",
+      "bytes": 407,
+      "sha256": "2060b4af41af13909de524c04c38d1956954c52420b0aef1852dacab27764980"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/domain-verify-permissions.md",
+      "bytes": 407,
+      "sha256": "2060b4af41af13909de524c04c38d1956954c52420b0aef1852dacab27764980"
     },
     {
       "path": "api-reference/v1.0/includes/permissions/drive-get-permissions.md",
@@ -535,8 +705,8 @@
     },
     {
       "path": "api-reference/v1.0/includes/permissions/group-update-permissions.md",
-      "bytes": 637,
-      "sha256": "389086eec666d3745018b3c41c4af6d1a8e590cf73420bbd0854647c80a6d4fe"
+      "bytes": 713,
+      "sha256": "31c4aae0dce8f2f604a85c6acef429397af42e202c67d276f5205d5488a90c5a"
     },
     {
       "path": "api-reference/v1.0/includes/permissions/oauth2permissiongrant-delete-permissions.md",
@@ -567,6 +737,46 @@
       "path": "api-reference/v1.0/includes/permissions/organization-update-permissions.md",
       "bytes": 299,
       "sha256": "cd9957fe359c2941b4343c9154731909e256292341a116551575ded52e6ae989"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/organizationalbranding-delete-permissions.md",
+      "bytes": 451,
+      "sha256": "64294c1e1b0d45ef6a79a66d4ef77d6fb110c51012a24d1bff53dd4f10066f9c"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/organizationalbranding-get-permissions.md",
+      "bytes": 601,
+      "sha256": "3b4b1e920546bbbbce4946da09bbdfc001623b24829e1eb0a278e0e3f788c0ec"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/organizationalbranding-list-localizations-permissions.md",
+      "bytes": 601,
+      "sha256": "3b4b1e920546bbbbce4946da09bbdfc001623b24829e1eb0a278e0e3f788c0ec"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/organizationalbranding-post-localizations-permissions.md",
+      "bytes": 463,
+      "sha256": "026d225109cbe56df3927da0e0ba9a66dcda00b3929b77ee40f57a4ab6f33ade"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/organizationalbranding-update-permissions.md",
+      "bytes": 463,
+      "sha256": "026d225109cbe56df3927da0e0ba9a66dcda00b3929b77ee40f57a4ab6f33ade"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/organizationalbrandinglocalization-delete-permissions.md",
+      "bytes": 463,
+      "sha256": "026d225109cbe56df3927da0e0ba9a66dcda00b3929b77ee40f57a4ab6f33ade"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/organizationalbrandinglocalization-get-permissions.md",
+      "bytes": 601,
+      "sha256": "3b4b1e920546bbbbce4946da09bbdfc001623b24829e1eb0a278e0e3f788c0ec"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/organizationalbrandinglocalization-update-permissions.md",
+      "bytes": 463,
+      "sha256": "026d225109cbe56df3927da0e0ba9a66dcda00b3929b77ee40f57a4ab6f33ade"
     },
     {
       "path": "api-reference/v1.0/includes/permissions/place-delete-permissions.md",
@@ -650,8 +860,8 @@
     },
     {
       "path": "api-reference/v1.0/includes/permissions/serviceprincipal-update-permissions.md",
-      "bytes": 524,
-      "sha256": "002d16ce79089d9a1aa4498de7a48358ab72b8869500c6de8232cbd12499e341"
+      "bytes": 600,
+      "sha256": "c946c3ad528dd5e19d114e0f73c310456a71524bd1ddc86b561d0344373cb8a3"
     },
     {
       "path": "api-reference/v1.0/includes/permissions/site-get-permissions.md",
@@ -667,6 +877,66 @@
       "path": "api-reference/v1.0/includes/permissions/site-list-subsites-permissions.md",
       "bytes": 405,
       "sha256": "5d91933b503be9a71d5c2b8f490650e9db4779d7968b8011d048c82984257e93"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/synchronization-serviceprincipal-put-synchronization-permissions.md",
+      "bytes": 440,
+      "sha256": "b7b181966669eacb9c4247025b43b3dc9b814188da243be7512d46181de7adb4"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/synchronization-synchronization-list-jobs-permissions.md",
+      "bytes": 476,
+      "sha256": "a7cf0b3394a12aa29eba59681efb3ff72451e5c0809168dbc6533b6d236ccbe8"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/synchronization-synchronization-list-templates-permissions.md",
+      "bytes": 476,
+      "sha256": "a7cf0b3394a12aa29eba59681efb3ff72451e5c0809168dbc6533b6d236ccbe8"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/synchronization-synchronization-post-jobs-permissions.md",
+      "bytes": 440,
+      "sha256": "b7b181966669eacb9c4247025b43b3dc9b814188da243be7512d46181de7adb4"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/synchronization-synchronizationjob-delete-permissions.md",
+      "bytes": 440,
+      "sha256": "b7b181966669eacb9c4247025b43b3dc9b814188da243be7512d46181de7adb4"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/synchronization-synchronizationjob-get-permissions.md",
+      "bytes": 476,
+      "sha256": "a7cf0b3394a12aa29eba59681efb3ff72451e5c0809168dbc6533b6d236ccbe8"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/synchronization-synchronizationjob-pause-permissions.md",
+      "bytes": 440,
+      "sha256": "b7b181966669eacb9c4247025b43b3dc9b814188da243be7512d46181de7adb4"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/synchronization-synchronizationjob-restart-permissions.md",
+      "bytes": 440,
+      "sha256": "b7b181966669eacb9c4247025b43b3dc9b814188da243be7512d46181de7adb4"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/synchronization-synchronizationjob-start-permissions.md",
+      "bytes": 440,
+      "sha256": "b7b181966669eacb9c4247025b43b3dc9b814188da243be7512d46181de7adb4"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/synchronization-synchronizationjob-validatecredentials-permissions.md",
+      "bytes": 440,
+      "sha256": "b7b181966669eacb9c4247025b43b3dc9b814188da243be7512d46181de7adb4"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/synchronization-synchronizationschema-get-permissions.md",
+      "bytes": 650,
+      "sha256": "ad222af63bce1a8c179f67793bed0050710be210773f846a305bc13b618b69c2"
+    },
+    {
+      "path": "api-reference/v1.0/includes/permissions/synchronization-synchronizationschema-update-permissions.md",
+      "bytes": 516,
+      "sha256": "d1dc06aa587a3394484047981554982e498749ffc3e85e39c55c4742cb999706"
     },
     {
       "path": "api-reference/v1.0/includes/permissions/user-delete-manager-permissions.md",

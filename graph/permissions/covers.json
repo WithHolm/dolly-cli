@@ -1,0 +1,22 @@
+{
+ "add": [
+  {
+   "by": "Group-NestingSupport.ReadWrite.All",
+   "covered": "Group.Read.All",
+   "note": "A guess. Microsoft's tables name Group-NestingSupport.ReadWrite.All only on four group pages, so they cannot show it. It is assumed to include reading groups."
+  },
+  {
+   "by": "Group-NestingSupport.ReadWrite.All",
+   "covered": "GroupMember.Read.All",
+   "note": "A guess. See Group.Read.All."
+  }
+ ],
+ "veto": [
+  {
+   "by": "Files.ReadWrite",
+   "covered": "Files.Read.All",
+   "kind": "delegated",
+   "note": "The tables list both on the same pages, but Files.ReadWrite is for the files of the signed-in user, and Files.Read.All is for all files."
+  }
+ ]
+}

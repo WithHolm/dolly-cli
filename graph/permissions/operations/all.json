@@ -1,8 +1,8 @@
 {
  "source": {
   "repo": "microsoftgraph/microsoft-graph-docs-contrib",
-  "commit": "02cb3eb0ca9f3f278a8ffa934a1304f640e6e792",
-  "commitDate": "2026-10-26T13:31:32Z",
+  "commit": "b3f17d6c390add0437ac482cf8f9f849f8a5eb60",
+  "commitDate": "2026-11-24T00:43:06Z",
   "license": "Documentation: CC BY 4.0 (the file LICENSE in that repo). Give credit to Microsoft when you use the data."
  },
  "pages": {
@@ -797,6 +797,9 @@
    "delegated": {
     "least": [
      "Application.ReadWrite.All"
+    ],
+    "higher": [
+     "HardDeletionSetting.ReadWrite.Enable"
     ]
    },
    "application": {
@@ -804,7 +807,8 @@
      "Application.ReadWrite.OwnedBy"
     ],
     "higher": [
-     "Application.ReadWrite.All"
+     "Application.ReadWrite.All",
+     "HardDeletionSetting.ReadWrite.Enable"
     ]
    }
   },
@@ -2012,6 +2016,38 @@
    },
    "application": {
     "least": [
+     "Calendars.ReadWrite"
+    ]
+   }
+  },
+  "calendar-delta": {
+   "summary": "Invoke function delta",
+   "calls": [
+    "GET /me/calendarGroups/{calendarGroup-id}/calendars/delta()",
+    "GET /me/calendars/delta()",
+    "GET /users/{user-id}/calendarGroups/{calendarGroup-id}/calendars/delta()",
+    "GET /users/{user-id}/calendars/delta()"
+   ],
+   "lists": [
+    "GET /me/calendars/delta",
+    "GET /users/{}/calendars/delta"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Calendars.Read"
+    ],
+    "higher": [
+     "Calendars.ReadBasic",
+     "Calendars.ReadWrite"
+    ]
+   },
+   "application": {
+    "least": [
+     "Calendars.Read"
+    ],
+    "higher": [
+     "Calendars.ReadBasic",
      "Calendars.ReadWrite"
     ]
    }
@@ -6506,6 +6542,117 @@
     ]
    }
   },
+  "distributionlist-addmembers": {
+   "calls": [
+    "POST /me/distributionLists/{distributionList-id}/addMembers",
+    "POST /users/{user-id}/distributionLists/{distributionList-id}/addMembers"
+   ],
+   "lists": [
+    "POST /me/distributionlists/{}/addmembers",
+    "POST /users/{}/distributionlists/{}/addmembers"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Contacts.ReadWrite"
+    ]
+   },
+   "application": {
+    "least": [
+     "Contacts.ReadWrite"
+    ]
+   }
+  },
+  "distributionlist-delete": {
+   "calls": [
+    "DELETE /me/distributionLists/{distributionList-id}",
+    "DELETE /users/{user-id}/distributionLists/{distributionList-id}"
+   ],
+   "lists": [
+    "DELETE /me/distributionlists/{}",
+    "DELETE /users/{}/distributionlists/{}"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Contacts.ReadWrite"
+    ]
+   },
+   "application": {
+    "least": [
+     "Contacts.ReadWrite"
+    ]
+   }
+  },
+  "distributionlist-deletemembers": {
+   "calls": [
+    "POST /me/distributionLists/{distributionList-id}/deleteMembers",
+    "POST /users/{user-id}/distributionLists/{distributionList-id}/deleteMembers"
+   ],
+   "lists": [
+    "POST /me/distributionlists/{}/deletemembers",
+    "POST /users/{}/distributionlists/{}/deletemembers"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Contacts.ReadWrite"
+    ]
+   },
+   "application": {
+    "least": [
+     "Contacts.ReadWrite"
+    ]
+   }
+  },
+  "distributionlist-get": {
+   "calls": [
+    "GET /me/distributionLists/{distributionList-id}",
+    "GET /users/{user-id}/distributionLists/{distributionList-id}"
+   ],
+   "lists": [
+    "GET /me/distributionlists/{}",
+    "GET /users/{}/distributionlists/{}"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Contacts.Read"
+    ],
+    "higher": [
+     "Contacts.ReadWrite"
+    ]
+   },
+   "application": {
+    "least": [
+     "Contacts.Read"
+    ],
+    "higher": [
+     "Contacts.ReadWrite"
+    ]
+   }
+  },
+  "distributionlist-update": {
+   "calls": [
+    "PATCH /me/distributionLists/{distributionList-id}",
+    "PATCH /users/{user-id}/distributionLists/{distributionList-id}"
+   ],
+   "lists": [
+    "PATCH /me/distributionlists/{}",
+    "PATCH /users/{}/distributionlists/{}"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Contacts.ReadWrite"
+    ]
+   },
+   "application": {
+    "least": [
+     "Contacts.ReadWrite"
+    ]
+   }
+  },
   "documentsetversion-delete": {
    "summary": "Delete documentSetVersion",
    "calls": [
@@ -6597,6 +6744,340 @@
      "Sites.FullControl.All",
      "Sites.Manage.All",
      "Sites.Selected"
+    ]
+   }
+  },
+  "domain-delete": {
+   "summary": "Delete domain",
+   "calls": [
+    "DELETE /domains/{domain-id}"
+   ],
+   "lists": [
+    "DELETE /domains/{}"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain.ReadWrite.All"
+    ]
+   }
+  },
+  "domain-forcedelete": {
+   "summary": "Invoke action forceDelete",
+   "calls": [
+    "POST /domains/{domain-id}/forceDelete"
+   ],
+   "lists": [
+    "POST /domains/{}/forcedelete"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain.ReadWrite.All"
+    ]
+   }
+  },
+  "domain-get": {
+   "summary": "Get domain",
+   "calls": [
+    "GET /domains/{domain-id}"
+   ],
+   "lists": [
+    "GET /domains/{}"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain.Read.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All",
+     "Directory.Read.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain.Read.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All",
+     "Directory.Read.All"
+    ]
+   }
+  },
+  "domain-get-rootdomain": {
+   "summary": "Get rootDomain",
+   "calls": [
+    "GET /domains/{domain-id}/rootDomain"
+   ],
+   "lists": [
+    "GET /domains/{}/rootdomain"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain.Read.All"
+    ],
+    "higher": [
+     "Directory.Read.All",
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain.Read.All"
+    ],
+    "higher": [
+     "Directory.Read.All",
+     "Domain.ReadWrite.All"
+    ]
+   }
+  },
+  "domain-list": {
+   "summary": "List domains",
+   "calls": [
+    "GET /domains"
+   ],
+   "lists": [
+    "GET /domains"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain.Read.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All",
+     "Directory.Read.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain.Read.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All",
+     "Directory.Read.All"
+    ]
+   }
+  },
+  "domain-list-domainnamereferences": {
+   "summary": "List domainNameReferences",
+   "calls": [
+    "GET /domains/{domain-id}/domainNameReferences"
+   ],
+   "lists": [
+    "GET /domains/{}/domainnamereferences"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain.Read.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain.Read.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All"
+    ]
+   }
+  },
+  "domain-list-federationconfiguration": {
+   "summary": "List internalDomainFederations",
+   "calls": [
+    "GET /domains/{domain-id}/federationConfiguration"
+   ],
+   "lists": [
+    "GET /domains/{}/federationconfiguration"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain-InternalFederation.Read.All"
+    ],
+    "higher": [
+     "Domain-InternalFederation.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain-InternalFederation.Read.All"
+    ],
+    "higher": [
+     "Domain-InternalFederation.ReadWrite.All"
+    ]
+   }
+  },
+  "domain-list-serviceconfigurationrecords": {
+   "summary": "List serviceConfigurationRecords",
+   "calls": [
+    "GET /domains/{domain-id}/serviceConfigurationRecords"
+   ],
+   "lists": [
+    "GET /domains/{}/serviceconfigurationrecords"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain.Read.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain.Read.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All"
+    ]
+   }
+  },
+  "domain-list-verificationdnsrecords": {
+   "summary": "List verificationDnsRecords",
+   "calls": [
+    "GET /domains/{domain-id}/verificationDnsRecords"
+   ],
+   "lists": [
+    "GET /domains/{}/verificationdnsrecords"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain.Read.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain.Read.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All"
+    ]
+   }
+  },
+  "domain-post-domains": {
+   "summary": "Create domain",
+   "calls": [
+    "POST /domains"
+   ],
+   "lists": [
+    "POST /domains"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain.ReadWrite.All"
+    ]
+   }
+  },
+  "domain-post-federationconfiguration": {
+   "summary": "Create internalDomainFederation",
+   "calls": [
+    "POST /domains/{domain-id}/federationConfiguration"
+   ],
+   "lists": [
+    "POST /domains/{}/federationconfiguration"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain-InternalFederation.ReadWrite.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain-InternalFederation.ReadWrite.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All"
+    ]
+   }
+  },
+  "domain-promote": {
+   "summary": "Invoke action promote",
+   "calls": [
+    "POST /domains/{domain-id}/promote"
+   ],
+   "lists": [
+    "POST /domains/{}/promote"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain.ReadWrite.All"
+    ]
+   }
+  },
+  "domain-update": {
+   "summary": "Update domain",
+   "calls": [
+    "PATCH /domains/{domain-id}"
+   ],
+   "lists": [
+    "PATCH /domains/{}"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain.ReadWrite.All"
+    ]
+   }
+  },
+  "domain-verify": {
+   "summary": "Invoke action verify",
+   "calls": [
+    "POST /domains/{domain-id}/verify"
+   ],
+   "lists": [
+    "POST /domains/{}/verify"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain.ReadWrite.All"
     ]
    }
   },
@@ -10438,7 +10919,8 @@
      "Directory.ReadWrite.All",
      "Group-PreferredDataLocation.ReadWrite.All",
      "Group.ManageProtection.All",
-     "Group.ReadWrite.All"
+     "Group.ReadWrite.All",
+     "HardDeletionSetting.ReadWrite.Enable"
     ]
    },
    "application": {
@@ -10449,7 +10931,8 @@
      "Directory.ReadWrite.All",
      "Group-PreferredDataLocation.ReadWrite.All",
      "Group.ManageProtection.All",
-     "Group.ReadWrite.All"
+     "Group.ReadWrite.All",
+     "HardDeletionSetting.ReadWrite.Enable"
     ]
    }
   },
@@ -11050,6 +11533,88 @@
    },
    "application": {
     "notSupported": true
+   }
+  },
+  "internaldomainfederation-delete": {
+   "summary": "Delete internalDomainFederation",
+   "calls": [
+    "DELETE /domains/{domain-id}/federationConfiguration/{internalDomainFederation-id}"
+   ],
+   "lists": [
+    "DELETE /domains/{}/federationconfiguration/{}"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain-InternalFederation.ReadWrite.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain-InternalFederation.ReadWrite.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All"
+    ]
+   }
+  },
+  "internaldomainfederation-get": {
+   "summary": "Get internalDomainFederation",
+   "calls": [
+    "GET /domains/{domain-id}/federationConfiguration/{internalDomainFederation-id}"
+   ],
+   "lists": [
+    "GET /domains/{}/federationconfiguration/{}"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain-InternalFederation.Read.All"
+    ],
+    "higher": [
+     "Domain-InternalFederation.ReadWrite.All",
+     "Domain.Read.All",
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain-InternalFederation.Read.All"
+    ],
+    "higher": [
+     "Domain-InternalFederation.ReadWrite.All",
+     "Domain.Read.All",
+     "Domain.ReadWrite.All"
+    ]
+   }
+  },
+  "internaldomainfederation-update": {
+   "summary": "Update internalDomainFederation",
+   "calls": [
+    "PATCH /domains/{domain-id}/federationConfiguration/{internalDomainFederation-id}"
+   ],
+   "lists": [
+    "PATCH /domains/{}/federationconfiguration/{}"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Domain-InternalFederation.ReadWrite.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All"
+    ]
+   },
+   "application": {
+    "least": [
+     "Domain-InternalFederation.ReadWrite.All"
+    ],
+    "higher": [
+     "Domain.ReadWrite.All"
+    ]
    }
   },
   "intune-mam-user-wipemanagedappregistrationsbydevicetag": {
@@ -18838,7 +19403,8 @@
     ],
     "higher": [
      "AgentIdentity.ReadWrite.All",
-     "Directory.ReadWrite.All"
+     "Directory.ReadWrite.All",
+     "HardDeletionSetting.ReadWrite.Enable"
     ]
    },
    "application": {
@@ -18848,7 +19414,8 @@
     "higher": [
      "AgentIdentity.ReadWrite.All",
      "Application.ReadWrite.All",
-     "Directory.ReadWrite.All"
+     "Directory.ReadWrite.All",
+     "HardDeletionSetting.ReadWrite.Enable"
     ]
    }
   },
@@ -27970,6 +28537,34 @@
     ]
    }
   },
+  "user-list-distributionlists": {
+   "summary": "List distributionLists",
+   "calls": [
+    "GET /me/distributionLists",
+    "GET /users/{user-id}/distributionLists"
+   ],
+   "lists": [
+    "GET /me/distributionlists",
+    "GET /users/{}/distributionlists"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Contacts.Read"
+    ],
+    "higher": [
+     "Contacts.ReadWrite"
+    ]
+   },
+   "application": {
+    "least": [
+     "Contacts.Read"
+    ],
+    "higher": [
+     "Contacts.ReadWrite"
+    ]
+   }
+  },
   "user-list-events": {
    "summary": "List events",
    "calls": [
@@ -28604,6 +29199,28 @@
     "POST /users/{}/contacts",
     "POST /me/contactfolders/{}/contacts",
     "POST /users/{}/contactfolders/{}/contacts"
+   ],
+   "table": true,
+   "delegated": {
+    "least": [
+     "Contacts.ReadWrite"
+    ]
+   },
+   "application": {
+    "least": [
+     "Contacts.ReadWrite"
+    ]
+   }
+  },
+  "user-post-distributionlists": {
+   "summary": "Create distributionList",
+   "calls": [
+    "POST /me/distributionLists",
+    "POST /users/{user-id}/distributionLists"
+   ],
+   "lists": [
+    "POST /me/distributionlists",
+    "POST /users/{}/distributionlists"
    ],
    "table": true,
    "delegated": {
@@ -30480,6 +31097,20 @@
    "page": "application-delete-tokenlifetimepolicies",
    "via": "verified"
   },
+  "DELETE /domains/{domain-id}": {
+   "page": "domain-delete",
+   "via": "verified"
+  },
+  "DELETE /domains/{domain-id}/federationConfiguration/{internalDomainFederation-id}": {
+   "page": "internaldomainfederation-delete",
+   "via": "verified"
+  },
+  "DELETE /domains/{domain-id}/serviceConfigurationRecords/{domainDnsRecord-id}": {
+   "page": ""
+  },
+  "DELETE /domains/{domain-id}/verificationDnsRecords/{domainDnsRecord-id}": {
+   "page": ""
+  },
   "DELETE /drives/{drive-id}": {
    "page": ""
   },
@@ -32046,6 +32677,10 @@
   "DELETE /me/deviceManagementTroubleshootingEvents/{deviceManagementTroubleshootingEvent-id}": {
    "page": ""
   },
+  "DELETE /me/distributionLists/{distributionList-id}": {
+   "page": "distributionlist-delete",
+   "via": "matched"
+  },
   "DELETE /me/employeeExperience": {
    "page": ""
   },
@@ -33463,6 +34098,10 @@
   "DELETE /users/{user-id}/deviceManagementTroubleshootingEvents/{deviceManagementTroubleshootingEvent-id}": {
    "page": ""
   },
+  "DELETE /users/{user-id}/distributionLists/{distributionList-id}": {
+   "page": "distributionlist-delete",
+   "via": "matched"
+  },
   "DELETE /users/{user-id}/employeeExperience": {
    "page": ""
   },
@@ -34218,6 +34857,62 @@
   "GET /applications/{application-id}/tokenLifetimePolicies/$ref": {
    "page": "application-list-tokenlifetimepolicies",
    "via": "spec-only"
+  },
+  "GET /domains": {
+   "page": "domain-list",
+   "via": "verified"
+  },
+  "GET /domains/$count": {
+   "page": ""
+  },
+  "GET /domains/{domain-id}": {
+   "page": "domain-get",
+   "via": "verified"
+  },
+  "GET /domains/{domain-id}/domainNameReferences": {
+   "page": "domain-list-domainnamereferences",
+   "via": "verified"
+  },
+  "GET /domains/{domain-id}/domainNameReferences/$count": {
+   "page": ""
+  },
+  "GET /domains/{domain-id}/domainNameReferences/{directoryObject-id}": {
+   "page": ""
+  },
+  "GET /domains/{domain-id}/federationConfiguration": {
+   "page": "domain-list-federationconfiguration",
+   "via": "verified"
+  },
+  "GET /domains/{domain-id}/federationConfiguration/$count": {
+   "page": ""
+  },
+  "GET /domains/{domain-id}/federationConfiguration/{internalDomainFederation-id}": {
+   "page": "internaldomainfederation-get",
+   "via": "verified"
+  },
+  "GET /domains/{domain-id}/rootDomain": {
+   "page": "domain-get-rootdomain",
+   "via": "verified"
+  },
+  "GET /domains/{domain-id}/serviceConfigurationRecords": {
+   "page": "domain-list-serviceconfigurationrecords",
+   "via": "verified"
+  },
+  "GET /domains/{domain-id}/serviceConfigurationRecords/$count": {
+   "page": ""
+  },
+  "GET /domains/{domain-id}/serviceConfigurationRecords/{domainDnsRecord-id}": {
+   "page": ""
+  },
+  "GET /domains/{domain-id}/verificationDnsRecords": {
+   "page": "domain-list-verificationdnsrecords",
+   "via": "verified"
+  },
+  "GET /domains/{domain-id}/verificationDnsRecords/$count": {
+   "page": ""
+  },
+  "GET /domains/{domain-id}/verificationDnsRecords/{domainDnsRecord-id}": {
+   "page": ""
   },
   "GET /drives": {
    "page": ""
@@ -41024,6 +41719,10 @@
   "GET /me/calendarGroups/{calendarGroup-id}/calendars/$count": {
    "page": ""
   },
+  "GET /me/calendarGroups/{calendarGroup-id}/calendars/delta()": {
+   "page": "calendar-delta",
+   "via": "spec-only"
+  },
   "GET /me/calendarGroups/{calendarGroup-id}/calendars/{calendar-id}": {
    "page": "calendar-get",
    "via": "matched"
@@ -41118,6 +41817,10 @@
   },
   "GET /me/calendars/$count": {
    "page": ""
+  },
+  "GET /me/calendars/delta()": {
+   "page": "calendar-delta",
+   "via": "spec-only"
   },
   "GET /me/calendars/{calendar-id}": {
    "page": "calendar-get",
@@ -41653,6 +42356,29 @@
    "page": ""
   },
   "GET /me/directReports/{directoryObject-id}/graph.user": {
+   "page": ""
+  },
+  "GET /me/distributionLists": {
+   "page": "user-list-distributionlists",
+   "via": "verified"
+  },
+  "GET /me/distributionLists/$count": {
+   "page": ""
+  },
+  "GET /me/distributionLists/{distributionList-id}": {
+   "page": "distributionlist-get",
+   "via": "matched"
+  },
+  "GET /me/distributionLists/{distributionList-id}/members": {
+   "page": ""
+  },
+  "GET /me/distributionLists/{distributionList-id}/members/$count": {
+   "page": ""
+  },
+  "GET /me/distributionLists/{distributionList-id}/members/{distributionListMember-id}": {
+   "page": ""
+  },
+  "GET /me/distributionLists/{distributionList-id}/members/{distributionListMember-id}/contact": {
    "page": ""
   },
   "GET /me/drive": {
@@ -46698,6 +47424,10 @@
   "GET /users/{user-id}/calendarGroups/{calendarGroup-id}/calendars/$count": {
    "page": ""
   },
+  "GET /users/{user-id}/calendarGroups/{calendarGroup-id}/calendars/delta()": {
+   "page": "calendar-delta",
+   "via": "spec-only"
+  },
   "GET /users/{user-id}/calendarGroups/{calendarGroup-id}/calendars/{calendar-id}": {
    "page": "calendar-get",
    "via": "matched"
@@ -46792,6 +47522,10 @@
   },
   "GET /users/{user-id}/calendars/$count": {
    "page": ""
+  },
+  "GET /users/{user-id}/calendars/delta()": {
+   "page": "calendar-delta",
+   "via": "spec-only"
   },
   "GET /users/{user-id}/calendars/{calendar-id}": {
    "page": "calendar-get",
@@ -47335,6 +48069,29 @@
    "page": ""
   },
   "GET /users/{user-id}/directReports/{directoryObject-id}/graph.user": {
+   "page": ""
+  },
+  "GET /users/{user-id}/distributionLists": {
+   "page": "user-list-distributionlists",
+   "via": "matched"
+  },
+  "GET /users/{user-id}/distributionLists/$count": {
+   "page": ""
+  },
+  "GET /users/{user-id}/distributionLists/{distributionList-id}": {
+   "page": "distributionlist-get",
+   "via": "matched"
+  },
+  "GET /users/{user-id}/distributionLists/{distributionList-id}/members": {
+   "page": ""
+  },
+  "GET /users/{user-id}/distributionLists/{distributionList-id}/members/$count": {
+   "page": ""
+  },
+  "GET /users/{user-id}/distributionLists/{distributionList-id}/members/{distributionListMember-id}": {
+   "page": ""
+  },
+  "GET /users/{user-id}/distributionLists/{distributionList-id}/members/{distributionListMember-id}/contact": {
    "page": ""
   },
   "GET /users/{user-id}/drive": {
@@ -49385,6 +50142,20 @@
   "PATCH /applications/{application-id}/synchronization/templates/{synchronizationTemplate-id}/schema/directories/{directoryDefinition-id}": {
    "page": ""
   },
+  "PATCH /domains/{domain-id}": {
+   "page": "domain-update",
+   "via": "verified"
+  },
+  "PATCH /domains/{domain-id}/federationConfiguration/{internalDomainFederation-id}": {
+   "page": "internaldomainfederation-update",
+   "via": "verified"
+  },
+  "PATCH /domains/{domain-id}/serviceConfigurationRecords/{domainDnsRecord-id}": {
+   "page": ""
+  },
+  "PATCH /domains/{domain-id}/verificationDnsRecords/{domainDnsRecord-id}": {
+   "page": ""
+  },
   "PATCH /drives/{drive-id}": {
    "page": ""
   },
@@ -50816,6 +51587,10 @@
   "PATCH /me/deviceManagementTroubleshootingEvents/{deviceManagementTroubleshootingEvent-id}": {
    "page": ""
   },
+  "PATCH /me/distributionLists/{distributionList-id}": {
+   "page": "distributionlist-update",
+   "via": "matched"
+  },
   "PATCH /me/employeeExperience": {
    "page": ""
   },
@@ -52044,6 +52819,10 @@
   "PATCH /users/{user-id}/deviceManagementTroubleshootingEvents/{deviceManagementTroubleshootingEvent-id}": {
    "page": ""
   },
+  "PATCH /users/{user-id}/distributionLists/{distributionList-id}": {
+   "page": "distributionlist-update",
+   "via": "matched"
+  },
   "PATCH /users/{user-id}/employeeExperience": {
    "page": ""
   },
@@ -52645,6 +53424,32 @@
   "POST /applications/{application-id}/unsetVerifiedPublisher": {
    "page": "application-unsetverifiedpublisher",
    "via": "matched"
+  },
+  "POST /domains": {
+   "page": "domain-post-domains",
+   "via": "verified"
+  },
+  "POST /domains/{domain-id}/federationConfiguration": {
+   "page": "domain-post-federationconfiguration",
+   "via": "verified"
+  },
+  "POST /domains/{domain-id}/forceDelete": {
+   "page": "domain-forcedelete",
+   "via": "verified"
+  },
+  "POST /domains/{domain-id}/promote": {
+   "page": "domain-promote",
+   "via": "verified"
+  },
+  "POST /domains/{domain-id}/serviceConfigurationRecords": {
+   "page": ""
+  },
+  "POST /domains/{domain-id}/verificationDnsRecords": {
+   "page": ""
+  },
+  "POST /domains/{domain-id}/verify": {
+   "page": "domain-verify",
+   "via": "verified"
   },
   "POST /drives": {
    "page": ""
@@ -56539,6 +57344,18 @@
   "POST /me/deviceManagementTroubleshootingEvents": {
    "page": ""
   },
+  "POST /me/distributionLists": {
+   "page": "user-post-distributionlists",
+   "via": "verified"
+  },
+  "POST /me/distributionLists/{distributionList-id}/addMembers": {
+   "page": "distributionlist-addmembers",
+   "via": "matched"
+  },
+  "POST /me/distributionLists/{distributionList-id}/deleteMembers": {
+   "page": "distributionlist-deletemembers",
+   "via": "matched"
+  },
   "POST /me/employeeExperience/assignedRoles": {
    "page": ""
   },
@@ -58948,6 +59765,18 @@
   },
   "POST /users/{user-id}/deviceManagementTroubleshootingEvents": {
    "page": ""
+  },
+  "POST /users/{user-id}/distributionLists": {
+   "page": "user-post-distributionlists",
+   "via": "matched"
+  },
+  "POST /users/{user-id}/distributionLists/{distributionList-id}/addMembers": {
+   "page": "distributionlist-addmembers",
+   "via": "matched"
+  },
+  "POST /users/{user-id}/distributionLists/{distributionList-id}/deleteMembers": {
+   "page": "distributionlist-deletemembers",
+   "via": "matched"
   },
   "POST /users/{user-id}/employeeExperience/assignedRoles": {
    "page": ""
@@ -62793,6 +63622,9 @@
       "resource": "event"
      },
      {
+      "page": "calendar-delta"
+     },
+     {
       "page": "calendar-post-calendarpermissions",
       "resource": "user calendar"
      },
@@ -62907,6 +63739,9 @@
      {
       "page": "attachment-get",
       "resource": "event"
+     },
+     {
+      "page": "calendar-delta"
      },
      {
       "page": "calendar-post-calendarpermissions",
@@ -63103,6 +63938,9 @@
     ],
     "higher": [
      {
+      "page": "calendar-delta"
+     },
+     {
       "page": "event-delta"
      },
      {
@@ -63162,6 +64000,9 @@
      }
     ],
     "higher": [
+     {
+      "page": "calendar-delta"
+     },
      {
       "page": "event-delta"
      }
@@ -63303,6 +64144,9 @@
      }
     ],
     "higher": [
+     {
+      "page": "calendar-delta"
+     },
      {
       "page": "calendar-get",
       "resource": "user calendar"
@@ -63464,6 +64308,9 @@
      }
     ],
     "higher": [
+     {
+      "page": "calendar-delta"
+     },
      {
       "page": "calendar-get",
       "resource": "user calendar"
@@ -66157,6 +67004,9 @@
       "page": "contactfolder-list-contacts"
      },
      {
+      "page": "distributionlist-get"
+     },
+     {
       "page": "opentypeextension-get",
       "resource": "personal contact"
      },
@@ -66197,6 +67047,9 @@
      },
      {
       "page": "user-list-contacts"
+     },
+     {
+      "page": "user-list-distributionlists"
      }
     ]
    },
@@ -66221,6 +67074,9 @@
       "page": "contactfolder-list-contacts"
      },
      {
+      "page": "distributionlist-get"
+     },
+     {
       "page": "opentypeextension-get",
       "resource": "personal contact"
      },
@@ -66261,6 +67117,9 @@
      },
      {
       "page": "user-list-contacts"
+     },
+     {
+      "page": "user-list-distributionlists"
      }
     ]
    }
@@ -66297,6 +67156,18 @@
       "page": "contactfolder-update"
      },
      {
+      "page": "distributionlist-addmembers"
+     },
+     {
+      "page": "distributionlist-delete"
+     },
+     {
+      "page": "distributionlist-deletemembers"
+     },
+     {
+      "page": "distributionlist-update"
+     },
+     {
       "page": "opentypeextension-delete",
       "resource": "personal contact"
      },
@@ -66325,6 +67196,9 @@
      },
      {
       "page": "user-post-contacts"
+     },
+     {
+      "page": "user-post-distributionlists"
      }
     ],
     "higher": [
@@ -66347,6 +67221,9 @@
       "page": "contactfolder-list-contacts"
      },
      {
+      "page": "distributionlist-get"
+     },
+     {
       "page": "profilephoto-get",
       "scenario": "To retrieve the profile photo of a contact"
      },
@@ -66355,6 +67232,9 @@
      },
      {
       "page": "user-list-contacts"
+     },
+     {
+      "page": "user-list-distributionlists"
      }
     ]
    },
@@ -66385,6 +67265,18 @@
       "page": "contactfolder-update"
      },
      {
+      "page": "distributionlist-addmembers"
+     },
+     {
+      "page": "distributionlist-delete"
+     },
+     {
+      "page": "distributionlist-deletemembers"
+     },
+     {
+      "page": "distributionlist-update"
+     },
+     {
       "page": "opentypeextension-delete",
       "resource": "personal contact"
      },
@@ -66413,6 +67305,9 @@
      },
      {
       "page": "user-post-contacts"
+     },
+     {
+      "page": "user-post-distributionlists"
      }
     ],
     "higher": [
@@ -66435,6 +67330,9 @@
       "page": "contactfolder-list-contacts"
      },
      {
+      "page": "distributionlist-get"
+     },
+     {
       "page": "profilephoto-get",
       "scenario": "To retrieve the profile photo of a contact"
      },
@@ -66443,6 +67341,9 @@
      },
      {
       "page": "user-list-contacts"
+     },
+     {
+      "page": "user-list-distributionlists"
      }
     ]
    }
@@ -67020,6 +67921,15 @@
       "page": "directoryobject-validateproperties"
      },
      {
+      "page": "domain-get"
+     },
+     {
+      "page": "domain-get-rootdomain"
+     },
+     {
+      "page": "domain-list"
+     },
+     {
       "page": "extensionproperty-get"
      },
      {
@@ -67355,6 +68265,15 @@
      },
      {
       "page": "directoryobject-validateproperties"
+     },
+     {
+      "page": "domain-get"
+     },
+     {
+      "page": "domain-get-rootdomain"
+     },
+     {
+      "page": "domain-list"
      },
      {
       "page": "group-delta"
@@ -68363,6 +69282,254 @@
      },
      {
       "page": "user-update"
+     }
+    ]
+   }
+  },
+  "Domain-InternalFederation.Read.All": {
+   "inCatalog": [
+    "delegated",
+    "application"
+   ],
+   "delegated": {
+    "least": [
+     {
+      "page": "domain-list-federationconfiguration"
+     },
+     {
+      "page": "internaldomainfederation-get"
+     }
+    ]
+   },
+   "application": {
+    "least": [
+     {
+      "page": "domain-list-federationconfiguration"
+     },
+     {
+      "page": "internaldomainfederation-get"
+     }
+    ]
+   }
+  },
+  "Domain-InternalFederation.ReadWrite.All": {
+   "inCatalog": [
+    "delegated",
+    "application"
+   ],
+   "delegated": {
+    "least": [
+     {
+      "page": "domain-post-federationconfiguration"
+     },
+     {
+      "page": "internaldomainfederation-delete"
+     },
+     {
+      "page": "internaldomainfederation-update"
+     }
+    ],
+    "higher": [
+     {
+      "page": "domain-list-federationconfiguration"
+     },
+     {
+      "page": "internaldomainfederation-get"
+     }
+    ]
+   },
+   "application": {
+    "least": [
+     {
+      "page": "domain-post-federationconfiguration"
+     },
+     {
+      "page": "internaldomainfederation-delete"
+     },
+     {
+      "page": "internaldomainfederation-update"
+     }
+    ],
+    "higher": [
+     {
+      "page": "domain-list-federationconfiguration"
+     },
+     {
+      "page": "internaldomainfederation-get"
+     }
+    ]
+   }
+  },
+  "Domain.Read.All": {
+   "inCatalog": [
+    "delegated",
+    "application"
+   ],
+   "delegated": {
+    "least": [
+     {
+      "page": "domain-get"
+     },
+     {
+      "page": "domain-get-rootdomain"
+     },
+     {
+      "page": "domain-list"
+     },
+     {
+      "page": "domain-list-domainnamereferences"
+     },
+     {
+      "page": "domain-list-serviceconfigurationrecords"
+     },
+     {
+      "page": "domain-list-verificationdnsrecords"
+     }
+    ],
+    "higher": [
+     {
+      "page": "internaldomainfederation-get"
+     }
+    ]
+   },
+   "application": {
+    "least": [
+     {
+      "page": "domain-get"
+     },
+     {
+      "page": "domain-get-rootdomain"
+     },
+     {
+      "page": "domain-list"
+     },
+     {
+      "page": "domain-list-domainnamereferences"
+     },
+     {
+      "page": "domain-list-serviceconfigurationrecords"
+     },
+     {
+      "page": "domain-list-verificationdnsrecords"
+     }
+    ],
+    "higher": [
+     {
+      "page": "internaldomainfederation-get"
+     }
+    ]
+   }
+  },
+  "Domain.ReadWrite.All": {
+   "inCatalog": [
+    "delegated",
+    "application"
+   ],
+   "delegated": {
+    "least": [
+     {
+      "page": "domain-delete"
+     },
+     {
+      "page": "domain-forcedelete"
+     },
+     {
+      "page": "domain-post-domains"
+     },
+     {
+      "page": "domain-promote"
+     },
+     {
+      "page": "domain-update"
+     },
+     {
+      "page": "domain-verify"
+     }
+    ],
+    "higher": [
+     {
+      "page": "domain-get"
+     },
+     {
+      "page": "domain-get-rootdomain"
+     },
+     {
+      "page": "domain-list"
+     },
+     {
+      "page": "domain-list-domainnamereferences"
+     },
+     {
+      "page": "domain-list-serviceconfigurationrecords"
+     },
+     {
+      "page": "domain-list-verificationdnsrecords"
+     },
+     {
+      "page": "domain-post-federationconfiguration"
+     },
+     {
+      "page": "internaldomainfederation-delete"
+     },
+     {
+      "page": "internaldomainfederation-get"
+     },
+     {
+      "page": "internaldomainfederation-update"
+     }
+    ]
+   },
+   "application": {
+    "least": [
+     {
+      "page": "domain-delete"
+     },
+     {
+      "page": "domain-forcedelete"
+     },
+     {
+      "page": "domain-post-domains"
+     },
+     {
+      "page": "domain-promote"
+     },
+     {
+      "page": "domain-update"
+     },
+     {
+      "page": "domain-verify"
+     }
+    ],
+    "higher": [
+     {
+      "page": "domain-get"
+     },
+     {
+      "page": "domain-get-rootdomain"
+     },
+     {
+      "page": "domain-list"
+     },
+     {
+      "page": "domain-list-domainnamereferences"
+     },
+     {
+      "page": "domain-list-serviceconfigurationrecords"
+     },
+     {
+      "page": "domain-list-verificationdnsrecords"
+     },
+     {
+      "page": "domain-post-federationconfiguration"
+     },
+     {
+      "page": "internaldomainfederation-delete"
+     },
+     {
+      "page": "internaldomainfederation-get"
+     },
+     {
+      "page": "internaldomainfederation-update"
      }
     ]
    }
@@ -71144,6 +72311,38 @@
      {
       "page": "groupsetting-get",
       "scenario": "List tenant-wide settings"
+     }
+    ]
+   }
+  },
+  "HardDeletionSetting.ReadWrite.Enable": {
+   "inCatalog": [
+    "delegated",
+    "application"
+   ],
+   "delegated": {
+    "higher": [
+     {
+      "page": "application-update"
+     },
+     {
+      "page": "group-update"
+     },
+     {
+      "page": "serviceprincipal-update"
+     }
+    ]
+   },
+   "application": {
+    "higher": [
+     {
+      "page": "application-update"
+     },
+     {
+      "page": "group-update"
+     },
+     {
+      "page": "serviceprincipal-update"
      }
     ]
    }
@@ -82344,10 +83543,10 @@
  },
  "problems": {
   "counts": {
-   "matched": 635,
-   "none": 7007,
-   "spec-only": 776,
-   "verified": 695
+   "matched": 647,
+   "none": 7031,
+   "spec-only": 780,
+   "verified": 714
   }
  }
 }

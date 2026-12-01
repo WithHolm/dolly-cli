@@ -124,3 +124,18 @@ later wins over the entry in the supplement.
 The pages are from <https://github.com/microsoftgraph/microsoft-graph-docs-contrib>, documentation under CC BY 4.0 (the file `LICENSE` in that
 repo). Only the names of the permissions, and the short words that Microsoft puts after them, are kept in the JSON. Give credit to Microsoft when you
 use the data.
+
+## Which permission covers which
+
+The tables of Microsoft do not say that `Directory.Read.All` covers `User.Read.All`. [covers.go](../covers.go) works out these relations when dollycli
+starts, for each kind of token (a relation of delegated permissions need not hold for application ones). There are three sources, and the portal says
+which one a relation rests on:
+
+- **page**: P covers Q when every page that names Q names P too, P is named on more pages than Q, and Q is named on at least 3 pages. This is what the tables say,
+  and no more. A page with a table by type of object is not counted, and neither is a permission with `OwnedBy` in its name (it is for the own objects of an app).
+  A relation that the names deny (a `Read` permission covering a `ReadWrite` one) is dropped.
+- **name**: `ReadWrite` covers `Read` and `ReadBasic`, and `Read` covers `ReadBasic`, for the same resource and scope. Both must be in the tables of that kind.
+- **manual**: [covers.json](../covers.json). `add` is a relation that the tables cannot show (a guess: it has a note), and `veto` takes one of the first two away.
+
+The portal shows the simplified minimum (a permission that covers another one is taken, and not both) and, with the switch *Detailed*, every permission that the
+calls name. A call counts as covered when the client has a permission that covers its one. Both are advice, and the real Graph may disagree.
