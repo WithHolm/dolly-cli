@@ -190,7 +190,8 @@ func checkWords(out *[]finding, line int, text string) {
 }
 
 func checkLink(page, target string) string {
-	if strings.Contains(target, "://") || strings.HasPrefix(target, "mailto:") || strings.HasPrefix(target, "#") {
+	// /api/<page> is a page of the API reference (graph/docs/README.md), not a file
+	if strings.Contains(target, "://") || strings.HasPrefix(target, "mailto:") || strings.HasPrefix(target, "#") || strings.HasPrefix(target, "/api/") {
 		return ""
 	}
 	target, _, _ = strings.Cut(target, "#")

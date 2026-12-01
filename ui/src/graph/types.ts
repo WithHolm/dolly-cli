@@ -231,7 +231,7 @@ export interface PageDoc {
   name: string;
   order: number;
   description: string; // markdown
-  /** "usage" for a page about how to use the API (query options, batch, metadata); none for a resource. */
+  /** "start" for the first page of the reference, "usage" for a page about how to use the API (query options, batch, metadata); none for a resource. */
   group?: string;
 }
 

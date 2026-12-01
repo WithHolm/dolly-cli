@@ -100,7 +100,7 @@ export interface ResourcePage {
   id: string;
   name: string;
   description: string;
-  group: string; // "usage", or "" for a resource
+  group: string; // "start" (the first page), "usage", or "" for a resource
   sections: Section[];
   count: number; // the calls (main calls, not variants)
   calls: number; // how often a client called them, with the variants
@@ -215,7 +215,7 @@ export function buildPages(endpoints: readonly Endpoint[], text = "", docs: read
 
   const known = docs.map((d) => d.resource);
   const order = [...known, ...[...byResource.keys()].filter((k) => !known.includes(k))];
-  const isGuide = (id: string) => !byResource.has(id) && docs.some((d) => d.resource === id && d.group === "usage");
+  const isGuide = (id: string) => !byResource.has(id) && docs.some((d) => d.resource === id && (d.group === "usage" || d.group === "start"));
   return order
     .filter((id) => byResource.has(id) || (!text && isGuide(id)))
     .map((id) => {

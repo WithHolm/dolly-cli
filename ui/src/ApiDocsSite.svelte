@@ -17,11 +17,6 @@
 </header>
 
 <main>
-  <p class="intro">
-    The calls of Microsoft Graph that dollycli answers, and where it differs from Graph. The examples call
-    <code>https://graph.microsoft.com</code>. To send them to dollycli, start it with <code>dolly serve</code>, and use
-    <code>http://localhost:8650</code> with any token.
-  </p>
   <ApiReference />
 </main>
 
@@ -46,7 +41,6 @@
   .repo { margin-left: auto; color: var(--muted); text-decoration: none; font-weight: 500; }
   .repo:hover { color: var(--text); }
   main { max-width: var(--page-width); margin: 0 auto; padding: 16px 24px 64px; }
-  .intro { margin-bottom: 20px; max-width: 80ch; }
   footer { border-top: 1px solid var(--line); background: var(--surface); }
   .ad {
     display: flex; align-items: center; justify-content: space-between; gap: 16px;

@@ -39,7 +39,8 @@ type Page struct {
 	Order       int     `json:"order"`
 	Covers      []Cover `json:"covers,omitempty"`
 	// Group is where the page is in the list: "" for a resource, "usage" for how to use the API (the query
-	// options, batch, metadata). A page of usage can be a guide with no calls.
+	// options, batch, metadata), "start" for the first page of the reference. A page of usage or start can be
+	// a guide with no calls.
 	Group string `json:"group,omitempty"`
 	Description string  `json:"description"` // markdown
 	Ops         []Op    `json:"-"`
@@ -157,10 +158,10 @@ func parse(file, text string) (Page, error) {
 		case "group":
 			switch val {
 			case "resources":
-			case "usage":
+			case "usage", "start":
 				p.Group = val
 			default:
-				return p, fmt.Errorf("group is resources or usage, not %q", val)
+				return p, fmt.Errorf("group is resources, usage, or start, not %q", val)
 			}
 		default:
 			return p, fmt.Errorf("the front matter has no %q (it has name, order, resource, covers, group)", key)
@@ -332,7 +333,7 @@ func Check(pages []Page, routes []string, base string) []string {
 	}
 	owned := map[string]string{}
 	for _, p := range pages {
-		if p.Group == "usage" && len(p.Ops) == 0 && !segments[p.Resource] {
+		if (p.Group == "usage" || p.Group == "start") && len(p.Ops) == 0 && !segments[p.Resource] {
 			continue // a guide, such as the query options: it has no calls of its own
 		}
 		for _, seg := range append([]string{p.Resource}, coverSegments(p)...) {

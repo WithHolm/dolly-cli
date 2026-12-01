@@ -100,7 +100,7 @@ func TestLoad_ErrorsSayWhatToDo(t *testing.T) {
 		"title of level 1":    {"---\nname: A\n---\n# Users\n", "level 1"},
 		"part without a call": {"---\nname: A\n---\n### Filtering\ntext", "part of a call"},
 		"code is not closed":  {"---\nname: A\n---\n```\ntext", "not closed"},
-		"group is wrong":      {"---\nname: A\ngroup: misc\n---\n", "group is resources or usage"},
+		"group is wrong":      {"---\nname: A\ngroup: misc\n---\n", "group is resources, usage, or start"},
 		"example, no request": {"---\nname: A\n---\n## GET /v1.0/x\nA.\n\n### Example\nText.\n", "an http block with the request"},
 		"example, no status":  {"---\nname: A\n---\n## GET /v1.0/x\nA.\n\n### Example\n```http\nGET {base}/v1.0/x\n```\n", "a second http block"},
 		"example, bad line":   {"---\nname: A\n---\n## GET /v1.0/x\nA.\n\n### Example\n```http\nGET\n```\n```http\nHTTP/1.1 200 OK\n```\n", "METHOD {base}/path"},

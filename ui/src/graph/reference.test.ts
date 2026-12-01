@@ -109,6 +109,15 @@ test("the name, the order, and the text of a page are from its file, and a call 
   assert.equal(pages[2].description, "");
 });
 
+test("the start page is a guide, and it is the first page", () => {
+  const docs = [
+    { resource: "start", name: "Start", order: 0, description: "Welcome.", group: "start" },
+    { resource: "users", name: "Users", order: 1, description: "" },
+  ];
+  const pages = buildPages([ep("GET", "/v1.0/users")], "", docs);
+  assert.deepEqual(pages.map((p) => [p.id, p.group, p.count]), [["start", "start", 0], ["users", "", 1]]);
+});
+
 test("a guide of the group usage is a page with no calls, and every page says its group", () => {
   const docs = [
     { resource: "users", name: "Users", order: 1, description: "" },

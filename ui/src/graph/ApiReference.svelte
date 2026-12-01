@@ -30,10 +30,11 @@
   const openKey = $derived(route.segments[2] ?? "");
   const showUnsupported = $derived(pageId === "unsupported");
   const current = $derived(pages.find((p) => p.id === pageId) ?? pages[0]);
-  // a guide is a page about using the API with no calls of its own, such as the query options
-  const isGuide = (p: { group: string; count: number; sections: unknown[] }) => p.group === "usage" && !p.sections.length;
+  // a guide is a page about using the API with no calls of its own, such as the start page and the query options
+  const isGuide = (p: { group: string; count: number; sections: unknown[] }) => p.group !== "" && !p.sections.length;
   const groups = $derived([
-    { title: "Resources", pages: pages.filter((p) => p.group !== "usage") },
+    { title: "", pages: pages.filter((p) => p.group === "start") },
+    { title: "Resources", pages: pages.filter((p) => p.group === "") },
     { title: "Using the API", pages: pages.filter((p) => p.group === "usage") },
   ]);
 
@@ -63,7 +64,7 @@
     {#each groups as g (g.title)}
       {#if g.pages.length}
         <nav aria-label={g.title}>
-          <h4 class="group">{g.title}</h4>
+          {#if g.title}<h4 class="group">{g.title}</h4>{/if}
           {#each g.pages as p (p.id)}
             <a href={route.href("api", p.id)} aria-current={!showUnsupported && p.id === current?.id ? "page" : undefined} class={{ none: !p.count && !isGuide(p) }}>
               <span>{p.name}</span>

@@ -13,6 +13,7 @@ One file is one page of the reference. To add a page, add a file. The portal nee
                            more first parts for this page, and the section that their calls are in
     group: usage           a page about how to use the API (query options, batch, metadata). The default is a resource.
                            A page of usage with no calls is a guide, such as query-options.md.
+                           start is the first page of the reference (start.md), with no heading above it.
     ---
     The text of the page, in markdown.
 
