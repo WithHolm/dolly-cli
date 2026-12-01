@@ -1,6 +1,21 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { render } from "./markdown.ts";
+import { fillDates, render, resolveLink } from "./markdown.ts";
+
+test("a link to a file of the repository goes to GitHub, and /api/ to a page of the reference", () => {
+  assert.equal(resolveLink("../../docs/permissions.md"), "https://github.com/WithHolm/dolly-cli/blob/main/docs/permissions.md");
+  assert.equal(resolveLink("./users.md"), "https://github.com/WithHolm/dolly-cli/blob/main/graph/docs/users.md");
+  assert.equal(resolveLink("/api/organization"), "#/api/organization");
+  assert.equal(resolveLink("https://learn.microsoft.com/x"), "https://learn.microsoft.com/x");
+  // another scheme is not made safe: render shows the text
+  assert.equal(render("[x](javascript:alert(1))"), "<p>[x](javascript:alert(1))</p>");
+  assert.match(render("[the organization](/api/organization)"), /<a href="#\/api\/organization">/);
+});
+
+test("{future-date} is two days from now, to the hour", () => {
+  assert.equal(fillDates(`"{future-date}"`, new Date("2026-12-01T08:30:15Z")), `"2026-12-03T08:00:00Z"`);
+  assert.equal(fillDates("no date"), "no date");
+});
 
 test("paragraphs, and a line break inside a paragraph is a space", () => {
   assert.equal(render("One\ntwo.\n\nThree."), "<p>One two.</p>\n<p>Three.</p>");

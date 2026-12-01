@@ -6,7 +6,7 @@ A release is the program for Linux, macOS, and Windows (amd64 and arm64), on the
 
 1. Run `make ui` to check the portal (types and tests). The program has `ui/dist` built in, but `ui/dist` is not in git: the release workflow builds it with Node before the tests.
 2. Run `go test ./...`.
-3. Tag the commit and push the tag. [scripts/tag.sh](../scripts/tag.sh) asks for major, minor, or patch, tags the latest commit (`HEAD`, pushed or not) with the next version, and prints the push command:
+3. Tag the commit and push the tag. [scripts/tag](../scripts/tag/main.go) (a Go program, so it needs only Go and git, on every system) asks for major, minor, or patch, tags the latest commit (`HEAD`, pushed or not) with the next version, and prints the push command:
 
 ```
 make tag
@@ -16,6 +16,9 @@ git push origin v1.2.3
    By hand, it is `git tag v1.2.3` and the same push.
 
 The tag starts the workflow [release.yml](../.github/workflows/release.yml). It runs the Go tests, builds every archive, and makes the release with the checksums and the changelog. A tag such as `v1.2.3-rc1` makes a pre-release.
+
+The same tag starts [pages.yml](../.github/workflows/pages.yml), which publishes the API reference to GitHub Pages
+(not for a pre-release). See [the API reference site](api-reference-site.md).
 
 ## What is in a release
 

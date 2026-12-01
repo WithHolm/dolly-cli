@@ -26,6 +26,9 @@ An application token (client credentials) gets `400`, as it does in Graph: an ap
 ## PATCH /v1.0/me
 Changes the properties of the user of the token. It follows the same rules as `PATCH /users/{id}`.
 
+## DELETE /v1.0/me/manager/$ref
+Removes the manager of the user of the token. It is the same call as `DELETE /users/{id}/manager/$ref`. Every call of `/users/{id}` that Graph also has on `/me` is a call of `/me`, and the reference lists them all, the deletes too (`DELETE /me/drive/items/{item}` is one). There is no `DELETE /me` (checked in the description of Graph), so a tool cannot delete the user it signed in as. The calls ran before they were listed. Checked with the description of Graph and the Learn page of DriveItem. Not asked of the real Graph: it needs a write.
+
 ## GET /v1.0/users/delta
 Delta query: read every user once, and after that only what changed. See [delta query](https://learn.microsoft.com/graph/delta-query-overview). `/users/delta()` is the same call.
 

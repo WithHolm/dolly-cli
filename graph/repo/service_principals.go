@@ -326,6 +326,8 @@ func (w *World) removeServicePrincipal(id string) {
 	w.SPs = slices.DeleteFunc(w.SPs, func(x *ServicePrincipal) bool { return x == sp })
 	w.Assignments = slices.DeleteFunc(w.Assignments, func(x Assignment) bool { return isID(x.ResourceID, sp.ID) || isID(x.PrincipalID, sp.ID) })
 	w.Grants = slices.DeleteFunc(w.Grants, func(g Grant) bool { return isID(g.ClientID, sp.ID) || isID(g.ResourceID, sp.ID) })
+	w.SyncJobs = slices.DeleteFunc(w.SyncJobs, func(j *SyncJob) bool { return isID(j.ServicePrincipalID, sp.ID) })
+	delete(w.syncSecrets, strings.ToLower(sp.ID))
 }
 
 // ---- the history ----

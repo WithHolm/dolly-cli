@@ -122,7 +122,12 @@ func (s *Server) startNotifier(subscribable []api.Subscribable) {
 func (s *Server) FlushNotifications() { s.notifier.Flush() }
 
 // Close stops what the server runs in the background: the delivery of change notifications. It does not close the world.
-func (s *Server) Close() { s.notifier.Close() }
+func (s *Server) Close() {
+	s.notifier.Close()
+	if s.runner != nil {
+		s.runner.Close()
+	}
+}
 
 // the admin API: the portal shows the subscriptions, what was sent, and what can be subscribed to
 func (s *Server) adminSubscriptions() map[string]any {

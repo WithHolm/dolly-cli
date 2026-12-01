@@ -12,16 +12,85 @@ Security and Microsoft 365 groups, with their members, owners, and app role assi
 `ne`, `not`, `eq null`, and a few properties (for example `description`) need an advanced query: the header `ConsistencyLevel: eventual` and `$count=true`. `createdDateTime` does not support `eq`.
 
 ### Search
-`"displayName:acme"` finds groups with a word that starts with `acme`, so it finds `grp.app.acme.main`. `"description:text"` works the same way. The call needs the header `ConsistencyLevel: eventual`.
+`"displayName:sales"` finds groups with a word that starts with `sales`. A dot or a dash starts a new word, so it finds `sg-dept.sales`. `"description:text"` works the same way.
 
 ### Sorting
 `$orderby=displayName` works by default. `createdDateTime` needs an advanced query. No other property sorts.
 
+## POST /v1.0/groups
+
+### Example
+```http
+POST {base}/v1.0/groups
+Content-Type: application/json
+
+{
+  "displayName": "Sales team",
+  "mailEnabled": false,
+  "mailNickname": "sales-team",
+  "securityEnabled": true
+}
+```
+```http
+HTTP/1.1 201 Created
+
+{
+  "id": "{new-id}",
+  "displayName": "Sales team",
+  "mailEnabled": false,
+  "mailNickname": "sales-team",
+  "securityEnabled": true
+}
+```
+
+## PATCH /v1.0/groups/{id}
+
+### Example
+```http
+PATCH {base}/v1.0/groups/{group-id}
+Content-Type: application/json
+
+{ "description": "The people who sell." }
+```
+```http
+HTTP/1.1 204 No Content
+```
+
+## POST /v1.0/groups/{id}/members/$ref
+
+### Example
+```http
+POST {base}/v1.0/groups/{group-id}/members/$ref
+Content-Type: application/json
+
+{ "@odata.id": "{base}/v1.0/directoryObjects/{user-id}" }
+```
+```http
+HTTP/1.1 204 No Content
+```
+
+## DELETE /v1.0/groups/{id}/members/{member}/$ref
+
+### Example
+```http
+DELETE {base}/v1.0/groups/{group-id}/members/{member-id}/$ref
+```
+```http
+HTTP/1.1 204 No Content
+```
+
 ## GET /v1.0/groups/delta
-Delta query for groups. It works as users delta: pages with a `nextLink`, an empty last page with a `deltaLink`, `@removed` for a deleted group, `$select` to choose what is tracked, `$filter` with `id eq '…'` only, and `410 Gone` for a token from before a reset or a rollback. `/groups/delta()` is the same call.
+It works as users delta: pages with a `nextLink`, and an empty last page with a `deltaLink`. A deleted group has `@removed`. A token from before a reset or a rollback gets `410 Gone`. `/groups/delta()` is the same call.
 
-Without `$select`, delta tracks `createdDateTime`, `description`, `displayName`, `mailEnabled`, `mailNickname`, `renewedDateTime`, `securityEnabled`, `securityIdentifier`, `visibility`, and `id`. A property that dollycli does not keep for a group (for example `visibility`) is left out.
+### Filtering
+Only `id eq '{id}'`, as in users delta.
 
-Each group has `members@delta`. In the first round it lists the members of the group, each with its `@odata.type` and `id`. In a later round it lists the members that went in, and the ones that went out with `@removed`. A group shows when a member changes, even when no property changed. A dynamic group takes and loses members when users change, and those show too. A user that is deleted goes out of its groups. The member that went out of a group because it was deleted has no `@odata.type`, because the object is not there to ask (a guess: the real Graph may give one). `$select` without `members` leaves `members@delta` out, and `$select=displayName,members` brings it back (checked).
-
-The owners of a group are not tracked. Checked against the real Graph: the default properties, `members@delta` in the first round, and `$select` with and without `members`. Not checked, because the proxy reads only: the shape of a member that went out.
+### What it gives
+| | |
+|---|---|
+| Properties | Without `$select`, the real Graph tracks `createdDateTime`, `description`, `displayName`, `mailEnabled`, `mailNickname`, `renewedDateTime`, `securityEnabled`, `securityIdentifier`, `visibility`, and `id` (*checked*). dollycli gives the ones that it keeps for the group. For a group of the default data, that is `displayName`, `mailEnabled`, `securityEnabled`, and `id`. |
+| `members@delta` | The first round lists the members, each with its `@odata.type` and `id` (*checked*). A later round lists the members that went in, and the ones that went out with `@removed`. |
+| A change of members | The group shows, even when no property changed. This includes the members that a dynamic group takes or loses, and a deleted user. |
+| A deleted member | It has no `@odata.type`, because the object is not there. *Guess*: the real Graph may give one. |
+| `$select` | Without `members`, there is no `members@delta`. `$select=displayName,members` brings it back (*checked*). |
+| Owners | Not tracked. |

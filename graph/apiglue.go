@@ -34,6 +34,12 @@ var (
 	SearchDoc   = api.SearchDoc
 )
 
+// ExampleValues fill the placeholders in the examples of the help. GraphExampleValues are the values of
+// the static reference, which shows calls to the real Graph.
+type ExampleValues = api.ExampleValues
+
+var GraphExampleValues = api.GraphExampleValues
+
 const (
 	maxPage = api.MaxPage
 )

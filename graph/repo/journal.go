@@ -93,6 +93,12 @@ type Event struct {
 	App     string `json:"app,omitempty"`
 	AppName string `json:"appName,omitempty"`
 
+	// domain.create, domain.verify, domain.update (Set), domain.delete: the name of the domain. See domains.go.
+	Domain string `json:"domain,omitempty"`
+
+	// branding.update, branding.create, branding.delete, branding.stream. See branding.go.
+	Branding *BrandingChange `json:"branding,omitempty"`
+
 	// rollback: the Seq of the last change that is kept. 0 is the seed.
 	Target int `json:"target,omitempty"`
 
@@ -111,6 +117,14 @@ type Event struct {
 	PrincipalName  string      `json:"principalName,omitempty"` // the principal, or for a grant the client
 	ResourceName   string      `json:"resourceName,omitempty"`
 	PermissionName string      `json:"permissionName,omitempty"` // the role, or for a grant the scope
+
+	// syncjob.create, syncjob.state (Field is the action), syncjob.schema, and syncjob.delete. PrincipalName is the service principal. See sync_jobs.go.
+	SyncJob *SyncJob `json:"syncJob,omitempty"`
+	// sync.secrets: the service principal and its secrets. With SyncRedacted the values are empty: they were kept in memory only. sync.settings: SyncCfg.
+	SyncSP       string            `json:"syncSp,omitempty"`
+	SyncSecrets  map[string]string `json:"syncSecrets,omitempty"`
+	SyncRedacted bool              `json:"syncRedacted,omitempty"`
+	SyncCfg      *SyncSettings     `json:"syncSettings,omitempty"`
 }
 
 // Text says in a sentence what the event did.
@@ -125,7 +139,7 @@ func (e Event) Text() string {
 		return fmt.Sprintf("Went back to the state after change %d", e.Target)
 	}
 	// the events of the resources: each file says its own
-	for _, text := range []func(Event) (string, bool){userEventText, managerEventText, groupEventText, memberEventText, ownerEventText, placeEventText, siteEventText, itemEventText, principalEventText, servicePrincipalWriteText, applicationEventText, grantEventText, organizationEventText} {
+	for _, text := range []func(Event) (string, bool){userEventText, managerEventText, groupEventText, memberEventText, ownerEventText, placeEventText, siteEventText, itemEventText, principalEventText, servicePrincipalWriteText, applicationEventText, grantEventText, syncJobEventText, organizationEventText, domainEventText, brandingEventText} {
 		if s, ok := text(e); ok {
 			return s
 		}
@@ -415,7 +429,7 @@ func (w *World) apply(e Event) {
 	defer w.noteChange(e.Seq, e) // the log of delta query
 	// the events of the resources: each file does its own
 	switch {
-	case w.applyUserEvent(e), w.applyManagerEvent(e), w.applyGroupEvent(e), w.applyMemberEvent(e), w.applyOwnerEvent(e), w.applyPlaceEvent(e), w.applySiteEvent(e), w.applyItemEvent(e), w.applyPrincipalEvent(e), w.applyServicePrincipalWriteEvent(e), w.applyApplicationEvent(e), w.applyGrantEvent(e), w.applyOrganizationEvent(e):
+	case w.applyUserEvent(e), w.applyManagerEvent(e), w.applyGroupEvent(e), w.applyMemberEvent(e), w.applyOwnerEvent(e), w.applyPlaceEvent(e), w.applySiteEvent(e), w.applyItemEvent(e), w.applyPrincipalEvent(e), w.applyServicePrincipalWriteEvent(e), w.applyApplicationEvent(e), w.applyGrantEvent(e), w.applySyncJobEvent(e), w.applyOrganizationEvent(e), w.applyDomainEvent(e), w.applyBrandingEvent(e):
 	}
 	// The members of a dynamic group are not in the history: they are worked out again, as
 	// they were when the change was made (a paused group keeps the members that it had).

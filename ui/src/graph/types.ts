@@ -160,6 +160,17 @@ export interface Organization {
   verifiedDomains: { name: string; type: string; isDefault: boolean; isInitial: boolean; capabilities: string }[];
 }
 
+/** A domain of the tenant (/domains), verified or not. */
+export interface Domain {
+  id: string;
+  isVerified: boolean;
+  isDefault: boolean;
+  isInitial: boolean;
+  isRoot: boolean;
+  authenticationType: string;
+  supportedServices: string[];
+}
+
 export interface Actor {
   source: string; // admin, graph (a tool through the Graph API), or login
   agent?: string;
@@ -201,6 +212,17 @@ export interface CallNotes {
   key: string;
   body: string; // markdown
   sections?: { title: string; body: string }[];
+  example?: CallExample;
+}
+
+/** A request of a call and its answer, from the part "### Example". {base} is filled by the page. */
+export interface CallExample {
+  method: string;
+  path: string; // {base}/v1.0/groups/{group-id}/members/$ref
+  headers?: { name: string; value: string }[];
+  body?: string;
+  status: number;
+  response?: string;
 }
 
 /** A page of the reference, from a markdown file. */
@@ -209,6 +231,8 @@ export interface PageDoc {
   name: string;
   order: number;
   description: string; // markdown
+  /** "usage" for a page about how to use the API (query options, batch, metadata); none for a resource. */
+  group?: string;
 }
 
 /** One form of $filter that Dolly answers. The text comes from the table that answers it. */
@@ -218,6 +242,8 @@ export interface FilterForm {
   example: string;
   note: string;
   needsConsistency: boolean;
+  /** The resource that the example is for: user, servicePrincipal. */
+  resource: string;
 }
 
 export interface SearchForm {
@@ -248,6 +274,8 @@ export interface FilterRule {
 export interface QueryOption {
   name: string;
   text: string;
+  /** What more the option needs on a directory object (a user, a group, a service principal, an application). */
+  directory?: string;
   /** The forms of the option, written like the help of a command. */
   usage?: { syntax: string; note: string; example: string }[];
 }
@@ -263,6 +291,8 @@ export interface ApiDocs {
   filterProperties: Record<string, FilterProperty[]>;
   /** For a directory object (user, group, servicePrincipal): the rules of Graph for each property. */
   filterRules: Record<string, FilterRule[]>;
+  /** The version of dollycli that the file of the static reference describes (only in that file). */
+  version?: string;
 }
 
 export interface UnsupportedCall {
@@ -364,11 +394,15 @@ export interface RoleAssignment {
   principalType: "User" | "Group" | "ServicePrincipal";
   principalDisplayName: string;
   appRoleId: string;
+  /** For a group: how many users are its direct members. */
+  userCount?: number;
 }
 
 export interface RoleAssignments {
   roles: AppRoleDef[];
   assignments: RoleAssignment[];
+  /** How many different users the assignments reach: assigned alone, or through a group. */
+  totalUsers?: number;
 }
 
 /** A scope that an app registration exposes: a delegated permission that a client can ask for. The value is in the claim scp of the token. */
@@ -508,4 +542,30 @@ export interface SitesAnswer {
   sites: Site[] | null;
   /** The Microsoft 365 groups that have no site yet. */
   groups: { id: string; displayName: string }[] | null;
+}
+
+/** The branding of the sign-in pages (/organization/{id}/branding): the default one, or a localization. */
+export interface Branding {
+  id: string;
+  backgroundColor: string | null;
+  headerBackgroundColor: string | null;
+  signInPageText: string | null;
+  usernameHintText: string | null;
+  customAccountResetCredentialsUrl: string | null;
+  customCannotAccessYourAccountText: string | null;
+  customForgotMyPasswordText: string | null;
+  customPrivacyAndCookiesText: string | null;
+  customPrivacyAndCookiesUrl: string | null;
+  customTermsOfUseText: string | null;
+  customTermsOfUseUrl: string | null;
+  cdnList: string[];
+  backgroundImageRelativeUrl: string | null;
+  bannerLogoRelativeUrl: string | null;
+  headerLogoRelativeUrl: string | null;
+  squareLogoRelativeUrl: string | null;
+  squareLogoDarkRelativeUrl: string | null;
+  faviconRelativeUrl: string | null;
+  customCSSRelativeUrl: string | null;
+  loginPageTextVisibilitySettings: Record<string, boolean | null>;
+  loginPageLayoutConfiguration: { layoutTemplateType: string | null; isHeaderShown: boolean | null; isFooterShown: boolean | null };
 }

@@ -269,6 +269,16 @@ func TestSubscriptions_RenewAndDelete(t *testing.T) {
 	}
 }
 
+// Checked with the real Graph: the list refuses $orderby with the error of ASP.NET OData, which has no code.
+func TestSubscriptions_TheListRefusesOrderby(t *testing.T) {
+	ts, _, _ := startServer(t, graph.ServerOptions{})
+	s, out := graphCall(t, ts, "GET", "/subscriptions?$orderby=id", "")
+	e, _ := out["error"].(map[string]any)
+	if s != 400 || e["code"] != "" || !strings.HasPrefix(e["message"].(string), "The query specified in the URI is not valid. Query option 'OrderBy' is not allowed.") {
+		t.Errorf("%d %v", s, out)
+	}
+}
+
 // A restart keeps the subscriptions (they are in a file next to the data). A new seed is another tenant: they are gone. A reset and a rollback keep them and send nothing.
 func TestSubscriptions_RestartRegenerateAndRollback(t *testing.T) {
 	dir := t.TempDir()

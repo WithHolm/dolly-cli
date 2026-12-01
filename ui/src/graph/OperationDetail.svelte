@@ -4,38 +4,45 @@
   import Icon from "../lib/Icon.svelte";
   import Markdown from "../lib/Markdown.svelte";
   import { route } from "../lib/route.svelte";
+  import { exampleBase, exampleToken, site } from "../lib/site";
   import { statusTone } from "../lib/format";
   import FilterProperties from "./FilterProperties.svelte";
-  import { missingOptions, nodeKey, resourceOf, type Node } from "./reference";
+  import { curlFor, displayPath, exampleCurl, exampleRequest, isDirectory, missingOptions, nodeKey, resourceOf, statusText, type Node } from "./reference";
   import type { ApiDocs } from "./types";
 
   let { node, docs }: { node: Node; docs: ApiDocs } = $props();
 
   const e = $derived(node.main);
-  const origin = location.origin;
-  const url = $derived(origin + e.path);
-  // $filter and $search have a part of their own below
+  // the examples call this Dolly; on the static reference they call the real Graph
+  const origin = exampleBase();
+  const url = $derived(origin + displayPath(e));
+  // One line for each option. What an option is, and its forms, are on the page Query options: the name links there.
+  // What more an option needs on a directory object is only on those calls. Delta takes one $filter only.
+  const delta = $derived(/\/delta(\(\))?$/.test(e.path));
   const options = $derived(
-    (e.query ?? [])
-      .filter((name) => name !== "$filter" && name !== "$search")
-      .map((name) => {
-        const o = docs.options.find((o) => o.name === name);
-        return { name, text: o?.text ?? "", usage: o?.usage ?? [] };
-      }),
+    (e.query ?? []).map((name) => {
+      const o = docs.options.find((o) => o.name === name);
+      if (delta && name === "$filter") return { name, text: "Only id eq '{id}', joined with or: the round then has these objects only.", usage: [] };
+      const text = [o?.text ?? "", isDirectory(e) ? (o?.directory ?? "") : ""].filter(Boolean).join(" ");
+      return { name, text, usage: o?.usage ?? [] };
+    }),
   );
+  const optionHref = (name: string) => route.href("api", "query-options", name);
   const gaps = $derived(missingOptions(e));
-  const hasFilter = $derived((e.query ?? []).includes("$filter"));
-  const hasSearch = $derived((e.query ?? []).includes("$search"));
   const properties = $derived(e.schema ? (docs.filterProperties[e.schema] ?? []) : []);
+  const rules = $derived(e.schema ? docs.filterRules[e.schema] : undefined);
+  // what $filter takes on this call: the table of the properties, and the text of the call (closed at first)
+  const advanced = $derived(rules ? rules.filter((r) => Object.values(r.operators).some((m) => m === "advanced")).length : 0);
 
   // a variant is a call that adds a part to the path of this one
   const suffix = (v: { path: string }) => v.path.slice(e.path.length);
   const example = (path: string) => origin + path.replace("{type}", "microsoft.graph.user");
 
-  const curl = $derived(
-    `curl -H "Authorization: Bearer any"${e.writes ? ` -X ${e.method} -H "Content-Type: application/json" -d '{}'` : ""} "${url}"`,
-  );
-  const link = $derived(origin + "/" + route.href("api", resourceOf(e), nodeKey(e)));
+  // the example of the call, when its page has one: the curl then sends its body
+  const ex = $derived(e.notes?.example);
+  const curl = $derived(ex ? exampleCurl(ex, origin, exampleToken()) : curlFor(e, origin, exampleToken()));
+  // a link to this call on this page: the portal of a Dolly, or the static reference
+  const link = $derived(site.isStatic ? location.origin + location.pathname + route.href("api", resourceOf(e), nodeKey(e)) : origin + "/" + route.href("api", resourceOf(e), nodeKey(e)));
 
   // The text of the call from the markdown files. The parts titled Filtering and Search go next to the
   // text that the code makes for $filter and $search. The other parts have a heading of their own.
@@ -49,7 +56,7 @@
   <div class="line">
     <code class="url">{url}</code>
     <CopyButton text={url} label="Copy URL" />
-    <CopyButton text={link} label="Copy link to this page" title="A link that opens this call in the portal" />
+    <CopyButton text={link} label="Copy link to this page" title={site.isStatic ? "A link that opens this call in this reference" : "A link that opens this call in the portal"} />
     {#if e.doc}
       <a class="btn" href={e.doc} target="_blank" rel="noopener noreferrer" title="The page of Microsoft Learn about this call">
         <Icon name="external" /> Microsoft Learn
@@ -57,8 +64,21 @@
     {/if}
   </div>
   <p class="summary">{e.summary}</p>
+  {#if node.family}
+    <p class="family"><code>{`{${node.family.param}}`}</code> is one of: {#each node.family.names as n, i (n)}<code>{n}</code>{i < node.family.names.length - 1 ? ", " : ""}{/each}</p>
+  {/if}
   {#if e.notes?.body}
     <div class="notes"><Markdown text={e.notes.body} /></div>
+  {/if}
+
+  {#if ex}
+    <!-- closed at first: the request and what it gets -->
+    <details class="more">
+      <summary>Example: {ex.method} → {statusText(ex.status)}</summary>
+      <pre class="http"><code>{exampleRequest(ex, origin)}</code></pre>
+      <pre class="http answer"><code>HTTP/1.1 {statusText(ex.status)}{ex.response ? "\n\n" + ex.response : ""}</code></pre>
+      <CopyButton text={curl} label="Copy as curl" />
+    </details>
   {/if}
 
   {#if node.variants.length}
@@ -83,8 +103,8 @@
       <tbody>
         {#each options as o (o.name)}
           <tr>
-            <td class="mono name">{o.name}</td>
-            <td class="muted">
+            <td class="mono name"><a href={optionHref(o.name)} title="What {o.name} does, and its forms">{o.name}</a></td>
+            <td>
               {o.text}
               {#if o.usage.length}
                 <!-- the forms, like the help of a command: what to type, and what it does -->
@@ -104,68 +124,26 @@
       </tbody>
     </table>
     {#if gaps.length}
-      <p class="gap">
-        Graph also lists {#each gaps as g, i (g)}<Chip tone="amber">{g}</Chip>{i < gaps.length - 1 ? " " : ""}{/each}
-        for this call. dollycli does not answer {gaps.length === 1 ? "it" : "them"} yet.
+      <p class="gap" title="Graph takes these options on this call, and dollycli does not answer them yet">
+        Not in dollycli yet: {#each gaps as g, i (g)}<Chip tone="amber">{g}</Chip>{i < gaps.length - 1 ? " " : ""}{/each}
       </p>
     {/if}
   {/if}
 
-  {#if hasFilter}
-    <h4>$filter</h4>
-    <p class="muted">The forms of <code>$filter</code>. Which properties each one works on, and when it needs an advanced query, is in the table below.</p>
-    <table class="t">
-      <thead><tr><th>Form</th><th>Example</th><th>Note</th></tr></thead>
-      <tbody>
-        {#each docs.filterForms as f (f.name)}
-          <tr>
-            <td>
-              <div>{f.name}</div>
-              <code class="faint">{f.syntax}</code>
-            </td>
-            <td>
-              <div class="example">
-                <code>{f.example}</code>
-                <CopyButton text="{url}?$filter={f.example}" title="Copy a call with this filter" />
-              </div>
-            </td>
-            <td class="muted">
-              {f.note}
-              {#if f.needsConsistency}<Chip tone="amber" title="Send the header ConsistencyLevel: eventual">needs ConsistencyLevel</Chip>{/if}
-            </td>
-          </tr>
-        {/each}
-      </tbody>
-    </table>
-    {#if properties.length || (e.schema && docs.filterRules[e.schema])}
-      <FilterProperties rules={e.schema ? docs.filterRules[e.schema] : undefined} {properties} schema={e.schema ?? ""} />
-    {/if}
-    {#if filterNote}
-      <div class="callout"><span class="label">For this call</span><Markdown text={filterNote.body} /></div>
-    {/if}
-  {:else if filterNote}
-    <h4>$filter</h4>
-    <div class="callout"><span class="label">For this call</span><Markdown text={filterNote.body} /></div>
+  {#if filterNote}
+    <div class="callout"><span class="label">$filter on this call</span><Markdown text={filterNote.body} /></div>
   {/if}
-
-  {#if hasSearch}
-    {@const s = docs.searchForm}
-    <h4>$search</h4>
-    <p>
-      <code>{s.syntax}</code>
-      {#if s.needsConsistency}<Chip tone="amber" title="Send the header ConsistencyLevel: eventual">needs ConsistencyLevel</Chip>{/if}
-    </p>
-    <p class="muted">{s.note}</p>
-    <p class="example">
-      <code>{s.example}</code>
-      <CopyButton text="{url}?$search={s.example}" title="Copy a call with this search" />
-    </p>
-    {#if searchNote}
-      <div class="callout"><span class="label">For this call</span><Markdown text={searchNote.body} /></div>
-    {/if}
-  {:else if searchNote}
-    <h4>$search</h4>
-    <div class="callout"><span class="label">For this call</span><Markdown text={searchNote.body} /></div>
+  {#if properties.length || rules}
+    <!-- the table is long: it is closed until the reader asks for it -->
+    <details class="more">
+      <summary>
+        Supported filters on {e.schema}: {(rules ?? properties).length} properties{#if advanced}, {advanced} with operators that need an advanced query{/if}
+      </summary>
+      <FilterProperties {rules} {properties} schema={e.schema ?? ""} />
+    </details>
+  {/if}
+  {#if searchNote}
+    <div class="callout"><span class="label">$search on this call</span><Markdown text={searchNote.body} /></div>
   {/if}
 
   {#each otherNotes as n (n.title)}
@@ -174,7 +152,9 @@
   {/each}
 
   <h4>Use</h4>
-  {#if e.calls}
+  {#if site.isStatic}
+    <!-- the static reference says once, at the top, how to send the calls to dollycli -->
+  {:else if e.calls}
     <p>
       Clients called this {e.calls} {e.calls === 1 ? "time" : "times"}.
       {#if e.errors}<Chip tone="red">{e.errors} {e.errors === 1 ? "error" : "errors"}</Chip>{/if}
@@ -200,6 +180,16 @@
   .usage .syntax { color: var(--text); overflow-wrap: anywhere; }
   @media (max-width: 800px) { .usage .form { grid-template-columns: minmax(0, 1fr) auto; } .usage .note { grid-column: 1; } }
   /* what the files say about this call, next to what the code says about all calls */
+  .family { margin-top: 6px; }
+  .family code { padding: 0.1em 0.35em; font-size: 0.9em; background: color-mix(in srgb, var(--text) 9%, transparent); border-radius: 4px; }
+  .name a { color: var(--primary); text-decoration: none; }
+  .name a:hover { text-decoration: underline; }
+  .more { margin-top: 10px; }
+  .more summary { cursor: pointer; color: var(--muted); font-weight: 500; }
+  .more summary:hover { color: var(--text); }
+  .more[open] summary { margin-bottom: 6px; }
+  .http { margin: 0 0 8px; padding: 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; }
+  .http.answer { color: var(--muted); }
   .callout { margin-top: 10px; padding: 2px 0 2px 12px; border-left: 2px solid var(--primary); }
   .callout .label { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
   .detail p { margin: 4px 0; }

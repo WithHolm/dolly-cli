@@ -9,8 +9,11 @@ root = "."
 tmp_dir = "tmp"
 
 [build]
-  cmd = "cd ui && npm run build && cd .. && go build -o tmp/dolly ./cmd/dolly"
-  entrypoint = ["./tmp/dolly", "serve", "--port", "8651", "--dir="]
+  # ';' not '&&': Windows PowerShell 5 does not know '&&', and air runs pre_cmd without a shell there. ';' works in sh and in PowerShell.
+  # 'go build -o tmp/' names the file after the package (dolly, or dolly.exe on Windows). Air does not add .exe to 'bin': 'make dev' sets it (--build.bin) with the suffix for the system.
+  cmd = "npm --prefix ui run build; go build -o tmp/ ./cmd/dolly"
+  bin = "./tmp/dolly"
+  args_bin = ["serve", "--port", "8651", "--dir="]
   include_dir = ["cmd", "graph", "internal", "login", "shared", "ui/src"]
   include_ext = ["go", "svelte", "ts", "css", "html", "json", "md"]
   include_file = ["ui/index.html", "go.mod"]

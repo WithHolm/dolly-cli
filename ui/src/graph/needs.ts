@@ -30,12 +30,41 @@ export interface NeedRow {
   coveredBy?: string;
 }
 
+/** One permission covers another. */
+export interface Cover {
+  by: string;
+  covered: string;
+  source: "page" | "name" | "manual" | "assumed";
+  /** page: on how many pages of Learn the covered permission is named, and all of them name the covering one. */
+  pages?: number;
+  note?: string;
+}
+
+/** Why a permission was left out of the simplified minimum, as a sentence for a title or a line. */
+export function coverText(c: Cover): string {
+  switch (c.source) {
+    case "page":
+      return `${c.by} covers ${c.covered}: every page of Microsoft Learn that names ${c.covered} (${c.pages}) names ${c.by} too.`;
+    case "name":
+      return `${c.by} covers ${c.covered}: by the names (ReadWrite covers Read, and Read covers ReadBasic).`;
+    default:
+      return `${c.by} covers ${c.covered}: a guess, not from Microsoft's tables.${c.note ? " " + c.note : ""}`;
+  }
+}
+
+/** The permissions to show: the simplified minimum, or all that the calls name (the detailed view). */
+export const minimumOf = (k: KindNeeds, detailed: boolean): string[] => (detailed ? k.minimumAll : k.minimum);
+
 export interface KindNeeds {
   kind: NeedKind;
   calls: number;
   rows: NeedRow[];
   /** A set of permissions that allows every call that has data, with the least privilege. */
   minimum: string[];
+  /** Every permission that the calls name as the least one, with no relation between permissions: the detailed view. */
+  minimumAll: string[];
+  /** For each permission that `minimum` leaves out: the one that covers it, and what that rests on (page: Microsoft's tables, name, or manual: a guess). */
+  covers: Cover[];
   /** What to add to what the client has, and dollycli can grant. */
   missing: string[];
   /** What to add, and dollycli cannot grant: the pages of Learn are newer than its list of the permissions of Graph. */

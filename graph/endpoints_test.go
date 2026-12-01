@@ -59,7 +59,7 @@ func TestAPI_ListsWhatDollySupportsWithDescriptions(t *testing.T) {
 	}
 	// the writes are marked, so a person sees which operations change the data
 	for _, e := range a.Endpoints {
-		wantWrite := e.Method == "DELETE" || e.Method == "PATCH" || (e.Method == "POST" && !strings.HasSuffix(e.Path, "$batch"))
+		wantWrite := e.Method == "DELETE" || e.Method == "PATCH" || e.Method == "PUT" || (e.Method == "POST" && !strings.HasSuffix(e.Path, "$batch"))
 		if e.Writes != wantWrite {
 			t.Errorf("%s %s: writes = %v", e.Method, e.Path, e.Writes)
 		}

@@ -55,6 +55,10 @@ func TestSpec_EveryRouteIsInGraph(t *testing.T) {
 		if strings.Contains(e.Path, "/drive/") || strings.Contains(e.Path, "/root:/") || strings.HasSuffix(e.Path, "/root/children") || strings.Contains(e.Path, "/items/{item}/{rest...}") {
 			continue
 		}
+		// The Learn page "Update synchronizationSchema" documents PUT .../jobs/{jobId}/schema. The description has PATCH only (dollycli answers both).
+		if e.Method == "PUT" && strings.HasSuffix(e.Path, "/synchronization/jobs/{jobId}/schema") {
+			continue
+		}
 		// The Learn pages write delta query as GET /users/delta, and the description as /users/delta(). The real Graph answers both
 		// (checked with the proxy of Graph Explorer), so dolly does too.
 		if e.Method == "GET" && strings.HasSuffix(e.Path, "/delta") {

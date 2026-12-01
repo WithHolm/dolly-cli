@@ -38,27 +38,56 @@ type FilterForm struct {
 	Resource         string `json:"resource"`         // the resource that the example is for: user, servicePrincipal
 }
 
+// The examples have placeholders, such as {department}. FilterFormsWith and SearchDocWith fill them: a running Dolly
+// with values from its own data (so an example finds something), the static reference with GraphExampleValues.
 var filterForms = []FilterForm{
-	{Name: "Equals", Syntax: "field eq value", Example: "department eq 'Legal'", Note: "Text, true, false, a number, null, a date, or a GUID. Capitals do not matter in text.", Resource: "user"},
-	{Name: "Starts with", Syntax: "startsWith(field,'text')", Example: "startsWith(displayName,'Acme')", Note: "For a text property.", Resource: "user"},
-	{Name: "In a list", Syntax: "field in ('a','b')", Example: "department in ('Legal','Support')", Note: "Works where eq works by default.", Resource: "user"},
-	{Name: "And, or, not", Syntax: "a and (b or c)", Example: "department eq 'Legal' and (jobTitle eq 'Counsel' or jobTitle eq 'Paralegal')", Note: "With parentheses to group.", Resource: "user"},
-	{Name: "Not", Syntax: "not(expression), field ne value", Example: "not(startsWith(displayName,'Acme'))", Note: "Works wherever eq works, but only in an advanced query.", NeedsConsistency: true, Resource: "user"},
+	{Name: "Equals", Syntax: "field eq value", Example: "department eq '{department}'", Note: "Text, true, false, a number, null, a date, or a GUID. Capitals do not matter in text.", Resource: "user"},
+	{Name: "Starts with", Syntax: "startsWith(field,'text')", Example: "startsWith(displayName,'{name}')", Note: "For a text property.", Resource: "user"},
+	{Name: "In a list", Syntax: "field in ('a','b')", Example: "department in ('{department}','{department2}')", Note: "Works where eq works by default.", Resource: "user"},
+	{Name: "And, or, not", Syntax: "a and (b or c)", Example: "department eq '{department}' and (jobTitle eq '{jobTitle}' or jobTitle eq '{jobTitle2}')", Note: "With parentheses to group.", Resource: "user"},
+	{Name: "Not", Syntax: "not(expression), field ne value", Example: "not(startsWith(displayName,'{name}'))", Note: "Works wherever eq works, but only in an advanced query.", NeedsConsistency: true, Resource: "user"},
 	{Name: "Null", Syntax: "field ne null", Example: "mail ne null", Note: "For a property that can be empty.", NeedsConsistency: true, Resource: "user"},
-	{Name: "Compare", Syntax: "field ge value, le, gt, lt", Example: "createdDateTime ge 2024-01-01T00:00:00Z", Note: "For a date. Only the properties that the table of Graph lists for ge/le.", Resource: "user"},
-	{Name: "Ends with", Syntax: "endsWith(field,'text')", Example: "endsWith(mail,'@acme.example')", Note: "Only mail, otherMails, userPrincipalName, and proxyAddresses.", NeedsConsistency: true, Resource: "user"},
+	{Name: "Compare", Syntax: "field ge value, le, gt, lt", Example: "createdDateTime ge {date}", Note: "For a date. Only the properties that the table of Graph lists for ge/le.", Resource: "user"},
+	{Name: "Ends with", Syntax: "endsWith(field,'text')", Example: "endsWith(mail,'@{domain}')", Note: "Only mail, otherMails, userPrincipalName, and proxyAddresses.", NeedsConsistency: true, Resource: "user"},
 	{Name: "In a collection", Syntax: "collection/any(x:expression)", Example: "proxyAddresses/any(p:startsWith(p,'smtp:a'))", Note: "any and all. In the expression, x is one item, or x/property for an object.", Resource: "user"},
 	{Name: "Empty collection", Syntax: "collection/$count eq 0", Example: "assignedLicenses/$count eq 0", Note: "Only the collections that the table of Graph lists.", NeedsConsistency: true, Resource: "user"},
 	{Name: "A tag", Syntax: "tags/any(t:t eq 'text')", Example: "tags/any(t:t eq 'WindowsAzureActiveDirectoryIntegratedApp')", Note: "Only service principals have tags. Capitals matter here.", Resource: "servicePrincipal"},
 }
 
-// FilterForms gives the forms of $filter.
+// FilterForms gives the forms of $filter, with the placeholders of their examples not filled.
 func FilterForms() []FilterForm { return filterForms }
+
+// ExampleValues are the values of the placeholders in the examples of the help: {department}, {department2},
+// {jobTitle}, {jobTitle2} (two titles in {department}), {name} (how a displayName starts), {domain}, and {date}.
+type ExampleValues map[string]string
+
+// GraphExampleValues are the values of the static reference, which shows calls to the real Graph.
+var GraphExampleValues = ExampleValues{
+	"department": "Sales", "department2": "Marketing", "jobTitle": "Account Manager", "jobTitle2": "Sales Representative",
+	"name": "Adele", "domain": "contoso.com", "date": "2024-01-01T00:00:00Z",
+}
+
+// fill puts the values in the placeholders. A quote in a value is doubled, as OData wants inside '...'.
+func (v ExampleValues) fill(s string) string {
+	for k, x := range v {
+		s = strings.ReplaceAll(s, "{"+k+"}", strings.ReplaceAll(x, "'", "''"))
+	}
+	return s
+}
+
+// FilterFormsWith gives the forms of $filter, with these values in their examples.
+func FilterFormsWith(v ExampleValues) []FilterForm {
+	out := make([]FilterForm, len(filterForms))
+	for i, f := range filterForms {
+		f.Example = v.fill(f.Example)
+		out[i] = f
+	}
+	return out
+}
 
 // filterSummary says in one sentence what $filter does.
 func filterSummary() string {
-	return "OData: eq, ne, gt, ge, lt, le, in, and, or, not, startsWith, endsWith, and any and all on a collection. " +
-		"On a directory object, what works depends on the property, and some of it needs an advanced query."
+	return "OData: eq, ne, gt, ge, lt, le, in, and, or, not, startsWith, endsWith, and any and all on a collection."
 }
 
 // ---- $filter ----
@@ -151,13 +180,17 @@ type SearchForm struct {
 // the properties that $search looks in by words. For any other property that $filter works on, a clause is a startsWith.
 var searchWordFields = []string{"displayName", "description"}
 
-// SearchDoc gives the form of $search.
-func SearchDoc() SearchForm {
+// SearchDoc gives the form of $search, with the placeholders of its example not filled.
+func SearchDoc() SearchForm { return SearchDocWith(nil) }
+
+// SearchDocWith gives the form of $search, with these values in its example.
+func SearchDocWith(v ExampleValues) SearchForm {
 	return SearchForm{
 		Syntax:  `"property:text" [AND|OR "property:text"]`,
-		Example: `"displayName:acme portal" OR "mail:acme"`,
+		Example: v.fill(`"displayName:{name}" OR "mail:{name}"`),
 		Note: "AND and OR are in capitals, outside the quotes, and parentheses group. In displayName and description, the words can be in any order, " +
-			`and each one must start a word of the text (so "acme" finds grp.app.acme.main). Any other property that $filter works on is a startsWith.`,
+			`and each one must start a word of the text: a dot or a dash starts a new word, so "dept" finds sg-dept.sales, and "ept" does not. ` +
+			`Any other property that $filter works on is a startsWith.`,
 		Fields:           searchWordFields,
 		NeedsConsistency: true,
 	}

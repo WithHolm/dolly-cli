@@ -7,6 +7,8 @@
 # the packages of the portal (npm ci makes them); ui/dist is the build, and it is kept
 /ui/node_modules/
 # /ui/dist/**
+# the static API reference (make apidocs); the release workflow builds it for GitHub Pages
+/ui/dist-docs/
 
 # the packages of the library checks (docs/compat); the lock file is kept
 /docs/compat/node_modules/

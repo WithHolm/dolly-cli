@@ -3,6 +3,7 @@ package graph
 import (
 	"encoding/json"
 	"net/http"
+	"strings"
 )
 
 // readAdminJSON reads the JSON object of the body.
@@ -60,7 +61,14 @@ func (s *Server) adminRoleRoutes() {
 			writeError(w, apiErr(http.StatusNotFound, "Request_ResourceNotFound", "No service principal has the client ID '"+r.PathValue("appId")+"'."))
 			return
 		}
-		writeJSON(w, http.StatusOK, map[string]any{"roles": roles, "assignments": assignments})
+		// the users that the assignments reach: the members of each assigned group, and all the different users (the ones that the app sees)
+		perGroup, total, _ := s.world.RoleAssignmentUsers(r.PathValue("appId"))
+		for _, as := range assignments {
+			if as["principalType"] == "Group" {
+				as["userCount"] = perGroup[strings.ToLower(str(as["principalId"]))]
+			}
+		}
+		writeJSON(w, http.StatusOK, map[string]any{"roles": roles, "assignments": assignments, "totalUsers": total})
 	})
 	a.HandleFunc("POST /service-principals/{appId}/role-assignments", func(w http.ResponseWriter, r *http.Request) {
 		props, e := readAdminJSON(r)

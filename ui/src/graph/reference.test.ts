@@ -2,6 +2,12 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   buildNodes,
+  curlFor,
+  displayPath,
+  isDirectory,
+  exampleCurl,
+  exampleRequest,
+  statusText,
   buildPages,
   filterOperators,
   humanize,
@@ -103,6 +109,20 @@ test("the name, the order, and the text of a page are from its file, and a call 
   assert.equal(pages[2].description, "");
 });
 
+test("a guide of the group usage is a page with no calls, and every page says its group", () => {
+  const docs = [
+    { resource: "users", name: "Users", order: 1, description: "" },
+    { resource: "query-options", name: "Query options", order: 1, description: "Ask for less.", group: "usage" },
+    { resource: "$batch", name: "Batch", order: 2, description: "", group: "usage" },
+    { resource: "unused", name: "Unused", order: 3, description: "A resource page with no calls." },
+  ];
+  const pages = buildPages([ep("POST", "/v1.0/$batch"), ep("GET", "/v1.0/users")], "", docs);
+  assert.deepEqual(pages.map((p) => [p.id, p.group]), [["users", ""], ["query-options", "usage"], ["$batch", "usage"]]);
+  assert.equal(pages[1].count, 0);
+  // a filter text hides a guide, as it hides a page with no matching call
+  assert.deepEqual(buildPages([ep("GET", "/v1.0/users")], "users", docs).map((p) => p.id), ["users"]);
+});
+
 test("a text keeps the calls that match, and a main call matches by its variants", () => {
   const [page] = buildPages(groups, "type");
   assert.deepEqual(page.sections.flatMap((s) => s.nodes.map((n) => n.key)), ["GET /v1.0/groups/{id}/members"]);
@@ -157,4 +177,110 @@ test("the reference was a page of Graph (#/graph/api/...) and is a page of its o
   assert.equal(legacyReferenceAddress(["graph"]), null);
   assert.equal(legacyReferenceAddress(["api", "groups"]), null);
   assert.equal(legacyReferenceAddress([]), null);
+});
+
+test("calls that differ only in the last part of the path, with the same summary, are one call with a parameter", () => {
+  const base = "/v1.0/organization/{id}/branding/localizations/{locale}";
+  const streams = ["bannerLogo", "customCSS", "favicon"];
+  const calls = [
+    ep("GET", "/v1.0/organization/{id}/branding"),
+    ...streams.map((s) => ep("GET", `${base}/${s}`, { summary: `Get the ${s} of a branding.`, calls: 2 })),
+    ...streams.map((s) => ep("PUT", `${base}/${s}`, { summary: `Put the ${s} of a branding.`, notes: s === "bannerLogo" ? { key: "", body: "PNG or JPEG." } : undefined })),
+    // summaries of one form on different relations: not a family (only a path that is set up as one folds)
+    ep("GET", "/v1.0/users/{id}/manager", { summary: "The same as GET /users/{id}/manager, for the user of the token." }),
+    ep("GET", "/v1.0/users/{id}/memberOf", { summary: "The same as GET /users/{id}/memberOf, for the user of the token." }),
+    ep("GET", "/v1.0/users/{id}/photo", { summary: "The same as GET /users/{id}/photo, for the user of the token." }),
+  ];
+  const nodes = buildNodes(calls);
+  assert.deepEqual(nodes.map((n) => n.key), [
+    "GET /v1.0/organization/{id}/branding",
+    `GET ${base}/{stream}`,
+    `PUT ${base}/{stream}`,
+    "GET /v1.0/users/{id}/manager",
+    "GET /v1.0/users/{id}/memberOf",
+    "GET /v1.0/users/{id}/photo",
+  ]);
+  const get = nodes[1];
+  assert.equal(get.main.summary, "Get the {stream} of a branding.");
+  assert.deepEqual(get.family?.names, streams);
+  assert.equal(get.main.calls, 6, "the calls of the members are added up");
+  assert.equal(nodes[2].main.notes?.body, "PNG or JPEG.", "the text is the one of the member that has it");
+  // a link to one member opens the call of its family, and a search finds it by the name of a member
+  assert.equal(referenceHref(calls, calls[2]), `#/api/organization/${encodeURIComponent(`GET ${base}/{stream}`)}`);
+  assert.deepEqual(buildPages(calls, "customCSS").flatMap((p) => p.sections.flatMap((s) => s.nodes.map((n) => n.key))), [`GET ${base}/{stream}`, `PUT ${base}/{stream}`]);
+});
+
+test("an example is shown as an HTTP request, and copied as curl, with the address of the page", () => {
+  const x = {
+    method: "POST",
+    path: "{base}/v1.0/groups/g1/members/$ref",
+    headers: [{ name: "Content-Type", value: "application/json" }],
+    body: `{ "@odata.id": "{base}/v1.0/directoryObjects/u1" }`,
+    status: 204,
+  };
+  const base = "https://graph.microsoft.com";
+  assert.equal(
+    exampleRequest(x, base),
+    `POST https://graph.microsoft.com/v1.0/groups/g1/members/$ref\nContent-Type: application/json\n\n{ "@odata.id": "https://graph.microsoft.com/v1.0/directoryObjects/u1" }`,
+  );
+  assert.equal(
+    exampleCurl(x, base, "{token}"),
+    `curl -H 'Authorization: Bearer {token}' -X POST -H 'Content-Type: application/json' -d '{ "@odata.id": "https://graph.microsoft.com/v1.0/directoryObjects/u1" }' 'https://graph.microsoft.com/v1.0/groups/g1/members/$ref'`,
+  );
+  // a ' in the body is closed and opened again, as a shell needs
+  assert.match(exampleCurl({ ...x, body: `{"a":"it's"}` }, base, "any"), /-d '\{"a":"it'\\''s"\}'/);
+  // a GET has no -X and no body
+  assert.equal(exampleCurl({ method: "GET", path: "{base}/v1.0/groups", status: 200 }, base, "any"), `curl -H 'Authorization: Bearer any' 'https://graph.microsoft.com/v1.0/groups'`);
+  // {future-date} is a date in the future, made when the page shows it
+  assert.match(exampleRequest({ method: "POST", path: "{base}/v1.0/subscriptions", body: `{"expirationDateTime":"{future-date}"}`, status: 201 }, base), /"expirationDateTime":"\d{4}-\d\d-\d\dT\d\d:00:00Z"/);
+  assert.equal(statusText(204), "204 No Content");
+  assert.equal(statusText(201), "201 Created");
+});
+
+test("curlFor sends the method and a body only where the call takes one", () => {
+  const base = "https://graph.microsoft.com";
+  assert.equal(curlFor(ep("GET", "/v1.0/users"), base, "{token}"), `curl -H 'Authorization: Bearer {token}' 'https://graph.microsoft.com/v1.0/users'`);
+  assert.equal(curlFor(ep("DELETE", "/v1.0/users/{id}"), base, "any"), `curl -H 'Authorization: Bearer any' -X DELETE 'https://graph.microsoft.com/v1.0/users/{id}'`);
+  // in single quotes, the shell keeps $ref as it is
+  assert.equal(
+    curlFor(ep("POST", "/v1.0/groups/{id}/members/$ref"), base, "any"),
+    `curl -H 'Authorization: Bearer any' -X POST -H 'Content-Type: application/json' -d @body.json 'https://graph.microsoft.com/v1.0/groups/{id}/members/$ref'`,
+  );
+  // a PUT is a write: without -X, curl sends a GET
+  assert.match(curlFor(ep("PUT", "/v1.0/users/{id}/manager/$ref"), base, "any"), /-X PUT -H 'Content-Type: application\/json' -d @body.json/);
+  assert.match(curlFor(ep("PUT", "/v1.0/drives/{drive}/items/{item}/content"), base, "any"), /-X PUT --data-binary @file '/);
+  assert.match(curlFor(ep("PUT", "/v1.0/organization/{id}/branding/localizations/{locale}/bannerLogo"), base, "any"), /--data-binary @file/);
+});
+
+test("curlFor follows a download, and sends ConsistencyLevel where Graph needs it", () => {
+  const base = "https://graph.microsoft.com";
+  assert.match(curlFor(ep("GET", "/v1.0/drives/{drive}/items/{item}/content"), base, "any"), /^curl -L /);
+  assert.doesNotMatch(curlFor(ep("GET", "/v1.0/drives/{drive}/items/{item}"), base, "any"), /-L/);
+  assert.match(curlFor(ep("GET", "/v1.0/users/$count"), base, "any"), /-H 'ConsistencyLevel: eventual'/);
+  // /$count on a resource that is not a directory object needs no header
+  assert.doesNotMatch(curlFor(ep("GET", "/v1.0/oauth2PermissionGrants/$count"), base, "any"), /ConsistencyLevel/);
+  assert.ok(isDirectory(ep("GET", "/v1.0/me/memberOf")) && !isDirectory(ep("GET", "/v1.0/me/drive")) && !isDirectory(ep("GET", "/v1.0/sites")));
+});
+
+test("a route with a wildcard is shown in the form of Graph", () => {
+  assert.equal(displayPath(ep("GET", "/v1.0/drives/{drive}/root:/{rest...}")), "/v1.0/drives/{drive}/root:/{path}");
+  assert.equal(displayPath(ep("PUT", "/v1.0/me/drive/root:/{rest...}")), "/v1.0/me/drive/root:/{path}:/content");
+  assert.equal(displayPath(ep("POST", "/v1.0/me/drive/root:/{rest...}")), "/v1.0/me/drive/root:/{folder-path}:/children");
+  assert.equal(displayPath(ep("PUT", "/v1.0/drives/{drive}/items/{item}/{rest...}")), "/v1.0/drives/{drive}/items/{item}:/{name}:/content");
+  assert.equal(displayPath(ep("GET", "/v1.0/sites/{host}/{path...}")), "/v1.0/sites/{host}:/sites/{site-path}");
+  assert.equal(displayPath(ep("GET", "/v1.0/users")), "/v1.0/users");
+  assert.match(curlFor(ep("PUT", "/v1.0/me/drive/root:/{rest...}"), "https://graph.microsoft.com", "any"), /'https:\/\/graph.microsoft.com\/v1.0\/me\/drive\/root:\/\{path\}:\/content'$/);
+});
+
+test("a path in two spellings is shown once, and a section title has no type cast or colon", () => {
+  const eps = [
+    ep("GET", "/v1.0/places/{list}/microsoft.graph.roomlist/rooms"),
+    ep("GET", "/v1.0/places/{list}/microsoft.graph.roomList/rooms"),
+    ep("GET", "/v1.0/drives/{drive}/root:/{rest...}", { resource: "places" }),
+  ];
+  const [page] = buildPages(eps);
+  assert.deepEqual(page.sections.map((s) => s.title), ["Room list", "Root"]);
+  assert.deepEqual(page.sections[0].nodes.map((n) => n.main.path), ["/v1.0/places/{list}/microsoft.graph.roomList/rooms"]);
+  // a link to the other spelling goes to the one that is shown
+  assert.match(referenceHref(eps, eps[0]), /microsoft.graph.roomList/);
 });

@@ -1,7 +1,8 @@
 ---
 name: Batch
 resource: $batch
-order: 8
+group: usage
+order: 2
 ---
 Run up to 20 calls in one. Microsoft describes it in [JSON batching](https://learn.microsoft.com/graph/json-batching).
 

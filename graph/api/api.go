@@ -117,7 +117,7 @@ func (s *Scope) Handle(method, path, summary string, query []string, h http.Hand
 	s.r.mux.HandleFunc(method+" "+full, h)
 	s.r.endpoints = append(s.r.endpoints, Endpoint{
 		Method: method, Path: full, Area: s.area, Summary: summary, Query: query,
-		Writes: method == http.MethodPost || method == http.MethodDelete || method == http.MethodPatch,
+		Writes: method == http.MethodPost || method == http.MethodDelete || method == http.MethodPatch || method == http.MethodPut,
 	})
 }
 
@@ -242,6 +242,9 @@ func Str(v any) string {
 type QueryOption struct {
 	Name string `json:"name"`
 	Text string `json:"text"`
+	// Directory is what more the option needs on a directory object (a user, a group, a service principal, an
+	// application): the reference shows it only on those calls.
+	Directory string `json:"directory,omitempty"`
 	// Usage is the forms of the option, written like the help of a command: the syntax, a short note, and
 	// an example that a person can copy. A test sends every Example to a server, so the help is true.
 	Usage []Usage `json:"usage,omitempty"`
@@ -256,11 +259,13 @@ type Usage struct {
 
 // QueryOptions are the query options and headers of Graph that dolly knows.
 var QueryOptions = []QueryOption{
-	{Name: "$select", Text: "Keeps the fields that you name, and id."},
+	{Name: "$select", Text: "Keeps the fields that you name."},
 	{Name: "$top", Text: "The size of a page, up to 999. When there is more, the answer has @odata.nextLink."},
-	{Name: "$filter", Text: filterSummary()},
-	{Name: "$search", Text: "On a directory object: \"property:text\" clauses, joined with AND and OR. Needs ConsistencyLevel: eventual."},
-	{Name: "$orderby", Text: "property [asc|desc], separated by commas. On a directory object, only some properties sort, and some need an advanced query."},
+	{Name: "$skip", Text: "Leaves out this number of items at the start. Use it with $top to get a page."},
+	{Name: "$filter", Text: filterSummary(), Directory: "What works depends on the property, and some of it needs an advanced query."},
+	{Name: "$search", Text: "\"property:text\" clauses, joined with AND and OR. Needs ConsistencyLevel: eventual."},
+	{Name: "search", Text: "search=text finds the sites whose name, title, description, or address has the text."},
+	{Name: "$orderby", Text: "property [asc|desc], separated by commas.", Directory: "Only some properties sort, and some need an advanced query."},
 	{
 		Name: "$expand",
 		Text: "On a user: the manager, or the direct reports, inside each user. A user with none has no such property. Another relation, or $filter inside $expand, gets 400.",
@@ -273,7 +278,9 @@ var QueryOptions = []QueryOption{
 			{"$expand=manager($levels=n;$select=property,...)", "The options are joined with ;", "manager($levels=2;$select=id,displayName)"},
 		},
 	},
-	{Name: "$count", Text: "$count=true adds @odata.count. The path /$count gives the number alone. On a directory object, both need ConsistencyLevel: eventual: without it, /$count is an error, and $count=true is left out."},
+	{Name: "$count", Text: "$count=true adds @odata.count. The path /$count gives the number alone.", Directory: "Both need ConsistencyLevel: eventual. Without it, /$count is an error, and $count=true is left out."},
+	{Name: "$skiptoken", Text: "Gives the next page of a delta round. Do not make it: follow @odata.nextLink, which has it."},
+	{Name: "$deltatoken", Text: "Gives the changes since the last round. Do not make it: keep @odata.deltaLink from the last page, and call it later."},
 	{Name: "ConsistencyLevel", Text: "ConsistencyLevel: eventual, with $count=true, makes an advanced query on a directory object. $search, $count, and some uses of $filter and $orderby need it."},
 	{Name: "Authorization", Text: "Any bearer token works. A call with no token gets 401."},
 }

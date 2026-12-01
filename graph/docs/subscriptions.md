@@ -22,7 +22,7 @@ Gives `201` with the subscription.
   "changeType": "created,updated,deleted",
   "notificationUrl": "https://localhost:5000/notify",
   "resource": "users",
-  "expirationDateTime": "2026-11-05T12:00:00Z",
+  "expirationDateTime": "{future-date}",
   "clientState": "any secret, sent back in each notification"
 }
 ```
@@ -43,7 +43,7 @@ Nothing else yet: the members of a group, service principals, applications, and 
 dollycli sends a `POST` to your `notificationUrl`, with `?validationToken=<token>` in the query. Answer **200**, `Content-Type: text/plain`, with the token as the body, in 10 seconds. If not, the subscription is not made (`400`).
 
 ### Rules
-- `expirationDateTime` is at most 41,760 minutes (under 29 days) from now. Renew with `PATCH`.
+- `expirationDateTime` is at most 41,760 minutes (29 days) from now. Renew with `PATCH`.
 - The same `changeType` and `resource` as a subscription of the same client is `409`.
 - Any `http` or `https` URL works, also `localhost`. dollycli does not call a link-local address, follow a redirect, or use a proxy. A certificate that the system does not trust is accepted for an address on this machine (a dev certificate), and checked for any other.
 - With no receiver of your own, use dollycli: `POST /dolly-receiver/notifications` on this server answers the validation request and takes each notification with `202`. It needs no token. The portal offers it as *dollycli (this server)*.

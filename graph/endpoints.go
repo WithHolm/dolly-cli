@@ -120,10 +120,20 @@ type EndpointInfo struct {
 	LastStatus int        `json:"lastStatus,omitempty"`
 }
 
+// graphRefuses has the options that the description of Graph lists for a call and that the real Graph refuses
+// with 400 (each one checked with the real Graph). dollycli refuses them too, so they are not "not in dollycli yet".
+var graphRefuses = map[string][]string{
+	"GET " + BasePath + "/organization":                             {"$orderby"},
+	"GET " + BasePath + "/organization/{id}/branding/localizations": {"$orderby"},
+	"GET " + BasePath + "/domains":                                  {"$orderby"},
+	"GET " + BasePath + "/domains/{id}/verificationDnsRecords":      {"$orderby"},
+	"GET " + BasePath + "/subscriptions":                            {"$orderby"},
+}
+
 // schemaOf gives the schema of the objects of a resource, by the first part of its path.
 var schemaOf = map[string]string{
 	"users": "user", "groups": "group", "servicePrincipals": "servicePrincipal", "applications": "application",
-	"organization": "organization", "oauth2PermissionGrants": "oAuth2PermissionGrant", "places": "place",
+	"organization": "organization", "domains": "domain", "oauth2PermissionGrants": "oAuth2PermissionGrant", "places": "place",
 }
 
 // filterProperties gives, for each schema that a call with $filter gives, what Graph says about
@@ -170,9 +180,12 @@ func (s *Server) API() ([]EndpointInfo, []UnsupportedCall) {
 	for _, e := range s.endpoints {
 		info := EndpointInfo{Endpoint: e}
 		if op := desc.ForDolly(e.Method, e.Path); op != nil {
-			info.Doc, info.GraphQuery, info.GraphHeaders = op.Doc, op.Query, op.Headers
+			refused := graphRefuses[e.Method+" "+e.Path]
+			info.Doc, info.GraphHeaders = op.Doc, op.Headers
+			info.GraphQuery = slices.DeleteFunc(slices.Clone(op.Query), func(o string) bool { return slices.Contains(refused, o) })
 		}
-		if slices.Contains(e.Query, "$filter") {
+		// delta takes $filter with id eq only (see its page), so it has no schema: the filters on the properties are not for it
+		if slices.Contains(e.Query, "$filter") && !strings.HasSuffix(e.Path, "/delta") && !strings.HasSuffix(e.Path, "/delta()") {
 			info.Schema = schemaOf[strings.SplitN(strings.TrimPrefix(e.Path, BasePath+"/"), "/", 2)[0]]
 		}
 		if h := s.stats.routes[e.Method+" "+e.Path]; h != nil {

@@ -429,3 +429,41 @@ func (w *World) syncRolesFromApp(app Object) {
 	}
 	w.setRoles(sp, roles)
 }
+
+// RoleAssignmentUsers counts the users that the assignments of a service principal reach: the users of each assigned group (its direct members that are users), and the
+// number of different users in all, assigned alone or through a group. A group in a group does not count, as in Entra. The bool is false when there is no such service principal.
+func (w *World) RoleAssignmentUsers(ref string) (perGroup map[string]int, total int, ok bool) {
+	w.mu.RLock()
+	defer w.mu.RUnlock()
+	sp := w.findServicePrincipal(ref)
+	if sp == nil {
+		return nil, 0, false
+	}
+	perGroup = map[string]int{}
+	users := map[string]bool{}
+	for _, a := range w.Assignments {
+		if !isID(a.ResourceID, sp.ID) {
+			continue
+		}
+		switch a.PrincipalType {
+		case PrincipalUser:
+			if w.users[strings.ToLower(a.PrincipalID)] != nil {
+				users[strings.ToLower(a.PrincipalID)] = true
+			}
+		case PrincipalGroup:
+			g := w.groups[strings.ToLower(a.PrincipalID)]
+			if g == nil {
+				continue
+			}
+			n := 0
+			for _, m := range g.Members {
+				if w.users[strings.ToLower(m)] != nil {
+					users[strings.ToLower(m)] = true
+					n++
+				}
+			}
+			perGroup[strings.ToLower(g.ID)] = n
+		}
+	}
+	return perGroup, len(users), true
+}

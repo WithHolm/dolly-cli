@@ -24,7 +24,7 @@ func (r *Router) Subscribables() []Subscribable {
 	return append([]Subscribable(nil), r.subscribables...)
 }
 
-// directoryLifetime is the longest subscription to a user, a group, or another directory resource: 41,760 minutes, under 29 days (Learn: Subscription lifetime).
+// directoryLifetime is the longest subscription to a user, a group, or another directory resource: 41,760 minutes, which is 29 days (Learn: Subscription lifetime).
 const directoryLifetime = 41760
 
 // SubscriptionsBackend is what /subscriptions needs. The engine of notifications is behind it. A call that makes or changes a subscription names the request, because
@@ -47,6 +47,11 @@ func (s subscriptions) Register(r *Router) {
 	sc := r.Scope("/subscriptions", "Subscriptions")
 	sc.Handle("GET", "", "List the subscriptions: the clients that are told when a user or a group changes.", []string{"$select", "$top"},
 		func(w http.ResponseWriter, req *http.Request) {
+			// checked with the real Graph: the error has no code, and the text of ASP.NET OData
+			if req.URL.Query().Has("$orderby") {
+				WriteError(w, &Error{http.StatusBadRequest, "", "The query specified in the URI is not valid. Query option 'OrderBy' is not allowed. To allow it, set the 'AllowedQueryOptions' property on EnableQueryAttribute or QueryValidationSettings."})
+				return
+			}
 			ServeList(w, req, env, s.b.ListSubscriptions(), ListOptions{Context: "subscriptions", NoConsistency: true})
 		})
 	sc.Handle("GET", "/{id}", "Get one subscription.", []string{"$select"},

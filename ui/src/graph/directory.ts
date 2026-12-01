@@ -1,5 +1,5 @@
 import { graphAll, graphBatch, graphGet, graphSend, type GraphList } from "../lib/graphApi";
-import type { GroupDetail, GroupInfo, GroupKind, GroupRef, Member, Organization, Person, UserApp, UserApps, UserConsent, UserDetail, UserInfo } from "./types";
+import type { Domain, GroupDetail, GroupInfo, GroupKind, GroupRef, Member, Organization, Person, UserApp, UserApps, UserConsent, UserDetail, UserInfo } from "./types";
 
 // What the Users page reads, through the Graph API (see lib/graphApi.ts). Each function gives the same shapes as before, so the
 // components do not know where the data comes from.
@@ -212,15 +212,16 @@ export const removeMember = (id: string, memberId: string) => graphSend("DELETE"
 // ---- the organization ----
 
 /** The organization of the tenant, and how many users, groups, and service principals it has (the number in each list, one call each). */
-export async function getOrganization(): Promise<{ org: Organization; users: number; groups: number; servicePrincipals: number }> {
+export async function getOrganization(): Promise<{ org: Organization; domains: Domain[]; users: number; groups: number; servicePrincipals: number }> {
   const count = async (path: string) => (await graphGet<GraphList<unknown>>(`${path}?$top=1&$select=id&$count=true`, true))["@odata.count"] ?? 0;
-  const [orgs, users, groups, servicePrincipals] = await Promise.all([
+  const [orgs, domains, users, groups, servicePrincipals] = await Promise.all([
     graphGet<GraphList<Organization>>("/organization"),
+    graphGet<GraphList<Domain>>("/domains"),
     count("/users"),
     count("/groups"),
     count("/servicePrincipals"),
   ]);
-  return { org: orgs.value[0], users, groups, servicePrincipals };
+  return { org: orgs.value[0], domains: domains.value, users, groups, servicePrincipals };
 }
 
 // ---- the apps of a user ----

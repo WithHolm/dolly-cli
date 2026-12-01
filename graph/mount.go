@@ -22,12 +22,15 @@ func (s *Server) mountAPI() {
 		api.Users(s.world),
 		api.Groups(s.world),
 		api.ServicePrincipals(s.world),
+		s.syncMount(),
 		api.Applications(s.world),
 		api.OAuth2PermissionGrants(s.world),
 		api.Places(s.world),
 		api.Sites(s.world),
 		api.Drives(s.world),
 		api.Organization(s.world),
+		api.Domains(s.world),
+		api.Branding(s.world),
 		api.Subscriptions(subscriptions{s}),
 	)
 	s.startNotifier(router.Subscribables()) // after the resources: they say what can be subscribed to
@@ -35,6 +38,7 @@ func (s *Server) mountAPI() {
 	s.endpoints = append(s.endpoints, meEndpoints(s.endpoints)...)
 
 	s.mux.HandleFunc("GET "+api.DownloadPrefix+"{drive}/{item}/{tag}/{name}", s.download)
+	s.mux.HandleFunc("GET "+api.CDNPath, api.CDN(s.world)) // the images of the branding: what cdnList names
 	s.mux.HandleFunc("GET "+metadataPath, s.metadata)
 	s.endpoints = append(s.endpoints, Endpoint{
 		Method: http.MethodGet, Path: metadataPath, Area: "Metadata",

@@ -64,13 +64,29 @@ export async function graphGet<T>(path: string, eventual = false): Promise<T> {
   return (await res.json()) as T;
 }
 
-/** POST, PATCH, or DELETE on a Graph path. The writes that the portal does answer 204 with no body. */
-export async function graphSend(method: "POST" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<void> {
+/** POST, PUT, PATCH, or DELETE on a Graph path. The answer is not read: the writes that the portal does need no body back. */
+export async function graphSend(method: "POST" | "PUT" | "PATCH" | "DELETE", path: string, body?: unknown): Promise<void> {
   const res = await call(method, path, false, body);
   if (!res.ok) throw await failed(res);
 }
 
-export const graphPatch = (path: string, body: unknown) => graphSend("PATCH", path, body);
+/** PUT the bytes of a file on a Graph path (an image of the branding). The type of the file is the Content-Type. */
+export async function graphPutFile(path: string, file: Blob): Promise<void> {
+  const send = async (fresh: boolean) =>
+    fetch(BASE + path, { method: "PUT", headers: { Authorization: `Bearer ${await accessToken(fresh)}`, "Content-Type": file.type || "application/octet-stream" }, body: file });
+  let res = await send(false);
+  if (res.status === 401) res = await send(true);
+  if (!res.ok) throw await failed(res);
+}
+
+/** POST on a Graph path, for a call that makes something and gives it back (the answer is JSON). */
+export async function graphCreate<T>(path: string, body: unknown): Promise<T> {
+  const res = await call("POST", path, false, body);
+  if (!res.ok) throw await failed(res);
+  return (await res.json()) as T;
+}
+
+export const graphPatch =(path: string, body: unknown) => graphSend("PATCH", path, body);
 
 export interface BatchRequest {
   id: string;

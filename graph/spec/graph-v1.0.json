@@ -1060,6 +1060,239 @@
   },
   {
    "method": "GET",
+   "path": "/domains",
+   "summary": "List domains",
+   "doc": "https://learn.microsoft.com/graph/api/domain-list?view=graph-rest-1.0",
+   "query": [
+    "$orderby",
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/domains",
+   "summary": "Create domain",
+   "doc": "https://learn.microsoft.com/graph/api/domain-post-domains?view=graph-rest-1.0"
+  },
+  {
+   "method": "GET",
+   "path": "/domains/$count",
+   "summary": "Get the number of the resource"
+  },
+  {
+   "method": "DELETE",
+   "path": "/domains/{domain-id}",
+   "summary": "Delete domain",
+   "doc": "https://learn.microsoft.com/graph/api/domain-delete?view=graph-rest-1.0",
+   "headers": [
+    "If-Match"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}",
+   "summary": "Get domain",
+   "doc": "https://learn.microsoft.com/graph/api/domain-get?view=graph-rest-1.0",
+   "query": [
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/domains/{domain-id}",
+   "summary": "Update domain",
+   "doc": "https://learn.microsoft.com/graph/api/domain-update?view=graph-rest-1.0"
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}/domainNameReferences",
+   "summary": "List domainNameReferences",
+   "doc": "https://learn.microsoft.com/graph/api/domain-list-domainnamereferences?view=graph-rest-1.0",
+   "query": [
+    "$orderby",
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}/domainNameReferences/$count",
+   "summary": "Get the number of the resource"
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}/domainNameReferences/{directoryObject-id}",
+   "summary": "Get domainNameReferences from domains",
+   "query": [
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}/federationConfiguration",
+   "summary": "List internalDomainFederations",
+   "doc": "https://learn.microsoft.com/graph/api/domain-list-federationconfiguration?view=graph-rest-1.0",
+   "query": [
+    "$orderby",
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/domains/{domain-id}/federationConfiguration",
+   "summary": "Create internalDomainFederation",
+   "doc": "https://learn.microsoft.com/graph/api/domain-post-federationconfiguration?view=graph-rest-1.0"
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}/federationConfiguration/$count",
+   "summary": "Get the number of the resource"
+  },
+  {
+   "method": "DELETE",
+   "path": "/domains/{domain-id}/federationConfiguration/{internalDomainFederation-id}",
+   "summary": "Delete internalDomainFederation",
+   "doc": "https://learn.microsoft.com/graph/api/internaldomainfederation-delete?view=graph-rest-1.0",
+   "headers": [
+    "If-Match"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}/federationConfiguration/{internalDomainFederation-id}",
+   "summary": "Get internalDomainFederation",
+   "doc": "https://learn.microsoft.com/graph/api/internaldomainfederation-get?view=graph-rest-1.0",
+   "query": [
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/domains/{domain-id}/federationConfiguration/{internalDomainFederation-id}",
+   "summary": "Update internalDomainFederation",
+   "doc": "https://learn.microsoft.com/graph/api/internaldomainfederation-update?view=graph-rest-1.0"
+  },
+  {
+   "method": "POST",
+   "path": "/domains/{domain-id}/forceDelete",
+   "summary": "Invoke action forceDelete",
+   "doc": "https://learn.microsoft.com/graph/api/domain-forcedelete?view=graph-rest-1.0"
+  },
+  {
+   "method": "POST",
+   "path": "/domains/{domain-id}/promote",
+   "summary": "Invoke action promote",
+   "doc": "https://learn.microsoft.com/graph/api/domain-promote?view=graph-rest-1.0"
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}/rootDomain",
+   "summary": "Get rootDomain",
+   "doc": "https://learn.microsoft.com/graph/api/domain-get-rootdomain?view=graph-rest-1.0",
+   "query": [
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}/serviceConfigurationRecords",
+   "summary": "List serviceConfigurationRecords",
+   "doc": "https://learn.microsoft.com/graph/api/domain-list-serviceconfigurationrecords?view=graph-rest-1.0",
+   "query": [
+    "$orderby",
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/domains/{domain-id}/serviceConfigurationRecords",
+   "summary": "Create new navigation property to serviceConfigurationRecords for domains"
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}/serviceConfigurationRecords/$count",
+   "summary": "Get the number of the resource"
+  },
+  {
+   "method": "DELETE",
+   "path": "/domains/{domain-id}/serviceConfigurationRecords/{domainDnsRecord-id}",
+   "summary": "Delete navigation property serviceConfigurationRecords for domains",
+   "headers": [
+    "If-Match"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}/serviceConfigurationRecords/{domainDnsRecord-id}",
+   "summary": "Get serviceConfigurationRecords from domains",
+   "query": [
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/domains/{domain-id}/serviceConfigurationRecords/{domainDnsRecord-id}",
+   "summary": "Update the navigation property serviceConfigurationRecords in domains"
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}/verificationDnsRecords",
+   "summary": "List verificationDnsRecords",
+   "doc": "https://learn.microsoft.com/graph/api/domain-list-verificationdnsrecords?view=graph-rest-1.0",
+   "query": [
+    "$orderby",
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/domains/{domain-id}/verificationDnsRecords",
+   "summary": "Create new navigation property to verificationDnsRecords for domains"
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}/verificationDnsRecords/$count",
+   "summary": "Get the number of the resource"
+  },
+  {
+   "method": "DELETE",
+   "path": "/domains/{domain-id}/verificationDnsRecords/{domainDnsRecord-id}",
+   "summary": "Delete navigation property verificationDnsRecords for domains",
+   "headers": [
+    "If-Match"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/domains/{domain-id}/verificationDnsRecords/{domainDnsRecord-id}",
+   "summary": "Get verificationDnsRecords from domains",
+   "query": [
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/domains/{domain-id}/verificationDnsRecords/{domainDnsRecord-id}",
+   "summary": "Update the navigation property verificationDnsRecords in domains"
+  },
+  {
+   "method": "POST",
+   "path": "/domains/{domain-id}/verify",
+   "summary": "Invoke action verify",
+   "doc": "https://learn.microsoft.com/graph/api/domain-verify?view=graph-rest-1.0"
+  },
+  {
+   "method": "GET",
    "path": "/drives",
    "summary": "Get entities from drives",
    "query": [
@@ -29001,6 +29234,17 @@
    "summary": "Get the number of the resource"
   },
   {
+   "method": "GET",
+   "path": "/me/calendarGroups/{calendarGroup-id}/calendars/delta()",
+   "summary": "Invoke function delta",
+   "doc": "https://learn.microsoft.com/graph/api/calendar-delta?view=graph-rest-1.0",
+   "query": [
+    "$select",
+    "$orderby",
+    "$expand"
+   ]
+  },
+  {
    "method": "DELETE",
    "path": "/me/calendarGroups/{calendarGroup-id}/calendars/{calendar-id}",
    "summary": "Delete navigation property calendars for me",
@@ -29373,6 +29617,17 @@
    "method": "GET",
    "path": "/me/calendars/$count",
    "summary": "Get the number of the resource"
+  },
+  {
+   "method": "GET",
+   "path": "/me/calendars/delta()",
+   "summary": "Invoke function delta",
+   "doc": "https://learn.microsoft.com/graph/api/calendar-delta?view=graph-rest-1.0",
+   "query": [
+    "$select",
+    "$orderby",
+    "$expand"
+   ]
   },
   {
    "method": "DELETE",
@@ -31760,6 +32015,93 @@
    ],
    "headers": [
     "ConsistencyLevel"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/me/distributionLists",
+   "summary": "List distributionLists",
+   "doc": "https://learn.microsoft.com/graph/api/user-list-distributionlists?view=graph-rest-1.0",
+   "query": [
+    "$orderby",
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/me/distributionLists",
+   "summary": "Create distributionList",
+   "doc": "https://learn.microsoft.com/graph/api/user-post-distributionlists?view=graph-rest-1.0"
+  },
+  {
+   "method": "GET",
+   "path": "/me/distributionLists/$count",
+   "summary": "Get the number of the resource"
+  },
+  {
+   "method": "DELETE",
+   "path": "/me/distributionLists/{distributionList-id}",
+   "summary": "Delete navigation property distributionLists for me",
+   "headers": [
+    "If-Match"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/me/distributionLists/{distributionList-id}",
+   "summary": "Get distributionLists from me",
+   "query": [
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/me/distributionLists/{distributionList-id}",
+   "summary": "Update the navigation property distributionLists in me"
+  },
+  {
+   "method": "POST",
+   "path": "/me/distributionLists/{distributionList-id}/addMembers",
+   "summary": "Invoke action addMembers"
+  },
+  {
+   "method": "POST",
+   "path": "/me/distributionLists/{distributionList-id}/deleteMembers",
+   "summary": "Invoke action deleteMembers"
+  },
+  {
+   "method": "GET",
+   "path": "/me/distributionLists/{distributionList-id}/members",
+   "summary": "Get members from me",
+   "query": [
+    "$orderby",
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/me/distributionLists/{distributionList-id}/members/$count",
+   "summary": "Get the number of the resource"
+  },
+  {
+   "method": "GET",
+   "path": "/me/distributionLists/{distributionList-id}/members/{distributionListMember-id}",
+   "summary": "Get members from me",
+   "query": [
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/me/distributionLists/{distributionList-id}/members/{distributionListMember-id}/contact",
+   "summary": "Get contact from me",
+   "query": [
+    "$select",
+    "$expand"
    ]
   },
   {
@@ -53057,6 +53399,17 @@
    "summary": "Get the number of the resource"
   },
   {
+   "method": "GET",
+   "path": "/users/{user-id}/calendarGroups/{calendarGroup-id}/calendars/delta()",
+   "summary": "Invoke function delta",
+   "doc": "https://learn.microsoft.com/graph/api/calendar-delta?view=graph-rest-1.0",
+   "query": [
+    "$select",
+    "$orderby",
+    "$expand"
+   ]
+  },
+  {
    "method": "DELETE",
    "path": "/users/{user-id}/calendarGroups/{calendarGroup-id}/calendars/{calendar-id}",
    "summary": "Delete navigation property calendars for users",
@@ -53426,6 +53779,17 @@
    "method": "GET",
    "path": "/users/{user-id}/calendars/$count",
    "summary": "Get the number of the resource"
+  },
+  {
+   "method": "GET",
+   "path": "/users/{user-id}/calendars/delta()",
+   "summary": "Invoke function delta",
+   "doc": "https://learn.microsoft.com/graph/api/calendar-delta?view=graph-rest-1.0",
+   "query": [
+    "$select",
+    "$orderby",
+    "$expand"
+   ]
   },
   {
    "method": "DELETE",
@@ -55795,6 +56159,91 @@
    ],
    "headers": [
     "ConsistencyLevel"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/users/{user-id}/distributionLists",
+   "summary": "Get distributionLists from users",
+   "query": [
+    "$orderby",
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "POST",
+   "path": "/users/{user-id}/distributionLists",
+   "summary": "Create new navigation property to distributionLists for users"
+  },
+  {
+   "method": "GET",
+   "path": "/users/{user-id}/distributionLists/$count",
+   "summary": "Get the number of the resource"
+  },
+  {
+   "method": "DELETE",
+   "path": "/users/{user-id}/distributionLists/{distributionList-id}",
+   "summary": "Delete navigation property distributionLists for users",
+   "headers": [
+    "If-Match"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/users/{user-id}/distributionLists/{distributionList-id}",
+   "summary": "Get distributionLists from users",
+   "query": [
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "PATCH",
+   "path": "/users/{user-id}/distributionLists/{distributionList-id}",
+   "summary": "Update the navigation property distributionLists in users"
+  },
+  {
+   "method": "POST",
+   "path": "/users/{user-id}/distributionLists/{distributionList-id}/addMembers",
+   "summary": "Invoke action addMembers"
+  },
+  {
+   "method": "POST",
+   "path": "/users/{user-id}/distributionLists/{distributionList-id}/deleteMembers",
+   "summary": "Invoke action deleteMembers"
+  },
+  {
+   "method": "GET",
+   "path": "/users/{user-id}/distributionLists/{distributionList-id}/members",
+   "summary": "Get members from users",
+   "query": [
+    "$orderby",
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/users/{user-id}/distributionLists/{distributionList-id}/members/$count",
+   "summary": "Get the number of the resource"
+  },
+  {
+   "method": "GET",
+   "path": "/users/{user-id}/distributionLists/{distributionList-id}/members/{distributionListMember-id}",
+   "summary": "Get members from users",
+   "query": [
+    "$select",
+    "$expand"
+   ]
+  },
+  {
+   "method": "GET",
+   "path": "/users/{user-id}/distributionLists/{distributionList-id}/members/{distributionListMember-id}/contact",
+   "summary": "Get contact from users",
+   "query": [
+    "$select",
+    "$expand"
    ]
   },
   {
@@ -65050,6 +65499,10 @@
     "type": "array",
     "default": true
    },
+   "customProperties": {
+    "type": "microsoft.graph.stringDictionary",
+    "default": true
+   },
    "displayName": {
     "type": "string",
     "default": true
@@ -65071,6 +65524,12 @@
    "label": {
     "type": "string",
     "nullable": true,
+    "default": true
+   },
+   "lastUpdatedTime": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
     "default": true
    },
    "map": {
@@ -65104,6 +65563,30 @@
     "type": "microsoft.graph.placeFeatureEnablement"
    }
   },
+  "contentCustomization": {
+   "@odata.type": {
+    "type": "string",
+    "default": true
+   },
+   "attributeCollection": {
+    "type": "array",
+    "default": true
+   },
+   "attributeCollectionRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "registrationCampaign": {
+    "type": "array",
+    "default": true
+   },
+   "registrationCampaignRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   }
+  },
   "desk": {
    "@odata.type": {
     "type": "string",
@@ -65115,6 +65598,10 @@
    },
    "checkIns": {
     "type": "array",
+    "default": true
+   },
+   "customProperties": {
+    "type": "microsoft.graph.stringDictionary",
     "default": true
    },
    "displayDeviceName": {
@@ -65146,6 +65633,12 @@
    "label": {
     "type": "string",
     "nullable": true,
+    "default": true
+   },
+   "lastUpdatedTime": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
     "default": true
    },
    "mailboxDetails": {
@@ -65193,6 +65686,147 @@
    "id": {
     "type": "string",
     "readOnly": true,
+    "default": true
+   }
+  },
+  "domain": {
+   "@odata.type": {
+    "type": "string",
+    "default": true
+   },
+   "authenticationType": {
+    "type": "string",
+    "default": true
+   },
+   "availabilityStatus": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "domainNameReferences": {
+    "type": "array",
+    "default": true
+   },
+   "federationConfiguration": {
+    "type": "array",
+    "default": true
+   },
+   "id": {
+    "type": "string",
+    "readOnly": true,
+    "default": true
+   },
+   "isAdminManaged": {
+    "type": "boolean",
+    "default": true
+   },
+   "isDefault": {
+    "type": "boolean",
+    "default": true
+   },
+   "isInitial": {
+    "type": "boolean",
+    "default": true
+   },
+   "isRoot": {
+    "type": "boolean",
+    "default": true
+   },
+   "isVerified": {
+    "type": "boolean",
+    "default": true
+   },
+   "manufacturer": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "model": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "passwordNotificationWindowInDays": {
+    "type": "number",
+    "nullable": true,
+    "default": true
+   },
+   "passwordValidityPeriodInDays": {
+    "type": "number",
+    "nullable": true,
+    "default": true
+   },
+   "rootDomain": {
+    "type": "microsoft.graph.domain",
+    "default": true
+   },
+   "serviceConfigurationRecords": {
+    "type": "array",
+    "default": true
+   },
+   "state": {
+    "type": "microsoft.graph.domainState",
+    "default": true
+   },
+   "supportedServices": {
+    "type": "array",
+    "default": true
+   },
+   "verificationDnsRecords": {
+    "type": "array",
+    "default": true
+   }
+  },
+  "domainDnsRecord": {
+   "@odata.type": {
+    "type": "string",
+    "default": true
+   },
+   "id": {
+    "type": "string",
+    "readOnly": true,
+    "default": true
+   },
+   "isOptional": {
+    "type": "boolean",
+    "default": true
+   },
+   "label": {
+    "type": "string",
+    "default": true
+   },
+   "recordType": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "supportedService": {
+    "type": "string",
+    "default": true
+   },
+   "ttl": {
+    "type": "number",
+    "default": true
+   }
+  },
+  "domainState": {
+   "@odata.type": {
+    "type": "string",
+    "default": true
+   },
+   "lastActionDateTime": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "operation": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "status": {
+    "type": "string",
+    "nullable": true,
     "default": true
    }
   },
@@ -65598,6 +66232,10 @@
     "type": "array",
     "default": true
    },
+   "customProperties": {
+    "type": "microsoft.graph.stringDictionary",
+    "default": true
+   },
    "displayName": {
     "type": "string",
     "default": true
@@ -65619,6 +66257,12 @@
    "label": {
     "type": "string",
     "nullable": true,
+    "default": true
+   },
+   "lastUpdatedTime": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
     "default": true
    },
    "parentId": {
@@ -66115,6 +66759,62 @@
     "default": true
    }
   },
+  "loginPageLayoutConfiguration": {
+   "@odata.type": {
+    "type": "string",
+    "default": true
+   },
+   "isFooterShown": {
+    "type": "boolean",
+    "nullable": true,
+    "default": true
+   },
+   "isHeaderShown": {
+    "type": "boolean",
+    "nullable": true,
+    "default": true
+   },
+   "layoutTemplateType": {
+    "type": "microsoft.graph.layoutTemplateType",
+    "default": true
+   }
+  },
+  "loginPageTextVisibilitySettings": {
+   "@odata.type": {
+    "type": "string",
+    "default": true
+   },
+   "hideAccountResetCredentials": {
+    "type": "boolean",
+    "nullable": true,
+    "default": true
+   },
+   "hideCannotAccessYourAccount": {
+    "type": "boolean",
+    "nullable": true,
+    "default": true
+   },
+   "hideForgotMyPassword": {
+    "type": "boolean",
+    "nullable": true,
+    "default": true
+   },
+   "hidePrivacyAndCookies": {
+    "type": "boolean",
+    "nullable": true,
+    "default": true
+   },
+   "hideResetItNow": {
+    "type": "boolean",
+    "nullable": true,
+    "default": true
+   },
+   "hideTermsOfUse": {
+    "type": "boolean",
+    "nullable": true,
+    "default": true
+   }
+  },
   "oAuth2PermissionGrant": {
    "@odata.type": {
     "type": "string",
@@ -66292,6 +66992,520 @@
     "default": true
    }
   },
+  "organizationalBranding": {
+   "@odata.type": {
+    "type": "string",
+    "default": true
+   },
+   "backgroundColor": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "backgroundImage": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "backgroundImageRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "bannerLogo": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "bannerLogoRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "cdnList": {
+    "type": "array",
+    "readOnly": true,
+    "default": true
+   },
+   "contentCustomization": {
+    "type": "microsoft.graph.contentCustomization",
+    "default": true
+   },
+   "customAccountResetCredentialsUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customCSS": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customCSSRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "customCannotAccessYourAccountText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customCannotAccessYourAccountUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customForgotMyPasswordText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customPrivacyAndCookiesText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customPrivacyAndCookiesUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customResetItNowText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customTermsOfUseText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customTermsOfUseUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "favicon": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "faviconRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "headerBackgroundColor": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "headerLogo": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "headerLogoRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "id": {
+    "type": "string",
+    "readOnly": true,
+    "default": true
+   },
+   "localizations": {
+    "type": "array",
+    "default": true
+   },
+   "loginPageLayoutConfiguration": {
+    "type": "microsoft.graph.loginPageLayoutConfiguration",
+    "default": true
+   },
+   "loginPageTextVisibilitySettings": {
+    "type": "microsoft.graph.loginPageTextVisibilitySettings",
+    "default": true
+   },
+   "signInPageText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "squareLogo": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "squareLogoDark": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "squareLogoDarkRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "squareLogoRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "usernameHintText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   }
+  },
+  "organizationalBrandingLocalization": {
+   "@odata.type": {
+    "type": "string",
+    "default": true
+   },
+   "backgroundColor": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "backgroundImage": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "backgroundImageRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "bannerLogo": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "bannerLogoRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "cdnList": {
+    "type": "array",
+    "readOnly": true,
+    "default": true
+   },
+   "contentCustomization": {
+    "type": "microsoft.graph.contentCustomization",
+    "default": true
+   },
+   "customAccountResetCredentialsUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customCSS": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customCSSRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "customCannotAccessYourAccountText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customCannotAccessYourAccountUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customForgotMyPasswordText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customPrivacyAndCookiesText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customPrivacyAndCookiesUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customResetItNowText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customTermsOfUseText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customTermsOfUseUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "favicon": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "faviconRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "headerBackgroundColor": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "headerLogo": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "headerLogoRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "id": {
+    "type": "string",
+    "readOnly": true,
+    "default": true
+   },
+   "loginPageLayoutConfiguration": {
+    "type": "microsoft.graph.loginPageLayoutConfiguration",
+    "default": true
+   },
+   "loginPageTextVisibilitySettings": {
+    "type": "microsoft.graph.loginPageTextVisibilitySettings",
+    "default": true
+   },
+   "signInPageText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "squareLogo": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "squareLogoDark": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "squareLogoDarkRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "squareLogoRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "usernameHintText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   }
+  },
+  "organizationalBrandingProperties": {
+   "@odata.type": {
+    "type": "string",
+    "default": true
+   },
+   "backgroundColor": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "backgroundImage": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "backgroundImageRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "bannerLogo": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "bannerLogoRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "cdnList": {
+    "type": "array",
+    "readOnly": true,
+    "default": true
+   },
+   "contentCustomization": {
+    "type": "microsoft.graph.contentCustomization",
+    "default": true
+   },
+   "customAccountResetCredentialsUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customCSS": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customCSSRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "customCannotAccessYourAccountText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customCannotAccessYourAccountUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customForgotMyPasswordText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customPrivacyAndCookiesText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customPrivacyAndCookiesUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customResetItNowText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customTermsOfUseText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "customTermsOfUseUrl": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "favicon": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "faviconRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "headerBackgroundColor": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "headerLogo": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "headerLogoRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "id": {
+    "type": "string",
+    "readOnly": true,
+    "default": true
+   },
+   "loginPageLayoutConfiguration": {
+    "type": "microsoft.graph.loginPageLayoutConfiguration",
+    "default": true
+   },
+   "loginPageTextVisibilitySettings": {
+    "type": "microsoft.graph.loginPageTextVisibilitySettings",
+    "default": true
+   },
+   "signInPageText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "squareLogo": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "squareLogoDark": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   },
+   "squareLogoDarkRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "squareLogoRelativeUrl": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
+    "default": true
+   },
+   "usernameHintText": {
+    "type": "string",
+    "nullable": true,
+    "default": true
+   }
+  },
   "outlookGeoCoordinates": {
    "@odata.type": {
     "type": "string",
@@ -66362,6 +67576,10 @@
     "type": "array",
     "default": true
    },
+   "customProperties": {
+    "type": "microsoft.graph.stringDictionary",
+    "default": true
+   },
    "displayName": {
     "type": "string",
     "default": true
@@ -66383,6 +67601,12 @@
    "label": {
     "type": "string",
     "nullable": true,
+    "default": true
+   },
+   "lastUpdatedTime": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
     "default": true
    },
    "parentId": {
@@ -66477,6 +67701,10 @@
     "type": "array",
     "default": true
    },
+   "customProperties": {
+    "type": "microsoft.graph.stringDictionary",
+    "default": true
+   },
    "displayDeviceName": {
     "type": "string",
     "nullable": true,
@@ -66518,6 +67746,12 @@
    "label": {
     "type": "string",
     "nullable": true,
+    "default": true
+   },
+   "lastUpdatedTime": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
     "default": true
    },
    "nickname": {
@@ -66565,6 +67799,10 @@
     "type": "array",
     "default": true
    },
+   "customProperties": {
+    "type": "microsoft.graph.stringDictionary",
+    "default": true
+   },
    "displayName": {
     "type": "string",
     "default": true
@@ -66591,6 +67829,12 @@
    "label": {
     "type": "string",
     "nullable": true,
+    "default": true
+   },
+   "lastUpdatedTime": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
     "default": true
    },
    "parentId": {
@@ -66638,6 +67882,10 @@
     "type": "array",
     "default": true
    },
+   "customProperties": {
+    "type": "microsoft.graph.stringDictionary",
+    "default": true
+   },
    "displayName": {
     "type": "string",
     "default": true
@@ -66659,6 +67907,12 @@
    "label": {
     "type": "string",
     "nullable": true,
+    "default": true
+   },
+   "lastUpdatedTime": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
     "default": true
    },
    "parentId": {
@@ -67447,6 +68701,11 @@
     "default": true,
     "filter": "eq, ne, not , ge, le, in, startsWith, and eq on null values"
    },
+   "distributionLists": {
+    "type": "array",
+    "readOnly": true,
+    "default": true
+   },
    "drive": {
     "type": "microsoft.graph.drive",
     "readOnly": true,
@@ -67960,6 +69219,10 @@
     "type": "array",
     "default": true
    },
+   "customProperties": {
+    "type": "microsoft.graph.stringDictionary",
+    "default": true
+   },
    "displayDeviceName": {
     "type": "string",
     "nullable": true,
@@ -67991,6 +69254,12 @@
    "label": {
     "type": "string",
     "nullable": true,
+    "default": true
+   },
+   "lastUpdatedTime": {
+    "type": "string",
+    "nullable": true,
+    "readOnly": true,
     "default": true
    },
    "mode": {

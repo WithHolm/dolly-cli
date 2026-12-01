@@ -188,3 +188,52 @@ func TestAdminRoleAssignments_ListAssignRemove(t *testing.T) {
 		t.Errorf("a service principal that is not there: %d", s)
 	}
 }
+
+// The list tells how many users an assigned group reaches, and how many different users the assignments reach in all (a user who is in the group and assigned too counts once).
+func TestAdminRoleAssignments_CountTheUsersOfAGroup(t *testing.T) {
+	ts, _, _ := startServer(t, graph.ServerOptions{})
+	appID, _, _ := newRegisteredApp(t, ts, role(roleUser, "Reader", "User"))
+	base := "/service-principals/" + appID + "/role-assignments"
+
+	_, groups := graphCall(t, ts, "GET", "/groups?$top=50&$select=id", "")
+	var gid string
+	var members []map[string]any
+	for _, g := range listOf(groups) {
+		_, m := graphCall(t, ts, "GET", "/groups/"+g["id"].(string)+"/members/microsoft.graph.user?$select=id", "")
+		if len(listOf(m)) >= 2 {
+			gid, members = g["id"].(string), listOf(m)
+			break
+		}
+	}
+	if gid == "" {
+		t.Fatal("no group has two users")
+	}
+	for _, body := range []string{
+		`{"principalId":"` + gid + `","appRoleId":"` + roleUser + `"}`,
+		`{"principalId":"` + members[0]["id"].(string) + `","appRoleId":"` + roleUser + `"}`, // a member, assigned alone too
+	} {
+		if s, out := adminRaw(t, ts.URL, "POST", base, body); s != 204 {
+			t.Fatalf("assign: %d %s", s, out)
+		}
+	}
+	var got struct {
+		Assignments []map[string]any `json:"assignments"`
+		TotalUsers  int              `json:"totalUsers"`
+	}
+	admin(t, ts, "GET", base, "", &got)
+	if got.TotalUsers != len(members) {
+		t.Errorf("different users: %d, want %d", got.TotalUsers, len(members))
+	}
+	for _, a := range got.Assignments {
+		switch a["principalType"] {
+		case "Group":
+			if a["userCount"] != float64(len(members)) {
+				t.Errorf("users of the group: %v, want %d", a["userCount"], len(members))
+			}
+		case "User":
+			if _, has := a["userCount"]; has {
+				t.Errorf("a user has no userCount: %v", a)
+			}
+		}
+	}
+}

@@ -46,6 +46,15 @@ func TestDocs_AreOnTheOperations(t *testing.T) {
 	if me := by["GET /v1.0/me/manager"]; me.Resource != "users" || me.Section != "Signed-in user" {
 		t.Errorf("GET /v1.0/me/manager: page %q, section %q", me.Resource, me.Section)
 	}
+	// Graph has no DELETE /me, and it has the deletes below it (checked in the description of Graph, and the Learn page of DriveItem)
+	for _, call := range []string{"DELETE /v1.0/me/manager/$ref", "DELETE /v1.0/me/drive/items/{item}", "DELETE /v1.0/me/drive/root:/{rest...}"} {
+		if _, ok := by[call]; !ok {
+			t.Errorf("%s is not in the reference", call)
+		}
+	}
+	if _, ok := by["DELETE /v1.0/me"]; ok {
+		t.Errorf("DELETE /v1.0/me is in the reference, and Graph does not have it")
+	}
 	if by["GET /v1.0/users/{id}"].Section != "" || by["GET /v1.0/users/{id}"].Notes != nil {
 		t.Errorf("a call with no text has none: %+v", by["GET /v1.0/users/{id}"])
 	}

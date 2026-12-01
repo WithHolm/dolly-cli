@@ -1,17 +1,25 @@
 <script lang="ts">
   import { poll } from "../lib/poll";
   import { route } from "../lib/route.svelte";
+  import { site } from "../lib/site";
   import { statusTone } from "../lib/format";
   import Chip from "../lib/Chip.svelte";
   import Icon from "../lib/Icon.svelte";
   import Markdown from "../lib/Markdown.svelte";
   import { apiDocs } from "./docs.svelte";
   import OperationDetail from "./OperationDetail.svelte";
+  import QueryOptionsGuide from "./QueryOptionsGuide.svelte";
   import { buildPages, type Node } from "./reference";
 
   // The address says what is open: #/api/<resource>/<call>. A link from another page (a call in the
   // list of calls) opens the call here, and a call that is open can be sent to someone as a link.
-  $effect(() => poll(() => apiDocs.load(), 2000));
+  // The static reference reads its file once, and has no use of the calls to show.
+  const live = !site.isStatic;
+  let failed = $state("");
+  $effect(() => {
+    if (live) return poll(() => apiDocs.load(), 2000);
+    apiDocs.load().catch((e: Error) => (failed = e.message));
+  });
 
   let text = $state("");
   const docs = $derived(apiDocs.value);
@@ -22,6 +30,12 @@
   const openKey = $derived(route.segments[2] ?? "");
   const showUnsupported = $derived(pageId === "unsupported");
   const current = $derived(pages.find((p) => p.id === pageId) ?? pages[0]);
+  // a guide is a page about using the API with no calls of its own, such as the query options
+  const isGuide = (p: { group: string; count: number; sections: unknown[] }) => p.group === "usage" && !p.sections.length;
+  const groups = $derived([
+    { title: "Resources", pages: pages.filter((p) => p.group !== "usage") },
+    { title: "Using the API", pages: pages.filter((p) => p.group === "usage") },
+  ]);
 
   const toggle = (key: string, isOpen: boolean) => route.go("api", current.id, isOpen ? "" : key);
 
@@ -45,13 +59,21 @@
       <span class="sr-only">Filter the calls</span>
       <input type="search" placeholder="Filter the calls" bind:value={text} />
     </label>
-    <nav aria-label="Resources">
-      {#each pages as p (p.id)}
-        <a href={route.href("api", p.id)} aria-current={!showUnsupported && p.id === current?.id ? "page" : undefined} class={{ none: !p.count }}>
-          <span>{p.name}</span>
-          <span class="count">{p.count}</span>
-        </a>
-      {/each}
+    <!-- two groups: the resources, and how to use the API (the query options, batch, metadata) -->
+    {#each groups as g (g.title)}
+      {#if g.pages.length}
+        <nav aria-label={g.title}>
+          <h4 class="group">{g.title}</h4>
+          {#each g.pages as p (p.id)}
+            <a href={route.href("api", p.id)} aria-current={!showUnsupported && p.id === current?.id ? "page" : undefined} class={{ none: !p.count && !isGuide(p) }}>
+              <span>{p.name}</span>
+              {#if !isGuide(p)}<span class="count">{p.count}</span>{/if}
+            </a>
+          {/each}
+        </nav>
+      {/if}
+    {/each}
+    <nav aria-label="Other">
       {#if unsupported.length}
         <a href={route.href("api", "unsupported")} aria-current={showUnsupported ? "page" : undefined}>
           <span>Not supported yet</span>
@@ -62,7 +84,9 @@
   </aside>
 
   <div class="content">
-    {#if showUnsupported}
+    {#if failed}
+      <div class="empty"><strong>The reference did not load</strong>{failed} Reload the page to try again.</div>
+    {:else if showUnsupported}
       <header>
         <h2>Not supported yet</h2>
         <p class="muted">A client called these, and dollycli has no answer. This list shows what to add next.</p>
@@ -83,9 +107,12 @@
     {:else if docs && current}
       <header>
         <h2>{current.name}</h2>
-        <div class="muted"><Markdown text={current.description} /></div>
+        <div><Markdown text={current.description} /></div>
       </header>
 
+      {#if isGuide(current)}
+        {#if current.id === "query-options"}<QueryOptionsGuide {docs} open={openKey} />{/if}
+      {:else}
       {#each current.sections as section (section.title)}
         <section>
           <h3>{section.title} <span class="faint">{section.nodes.length}</span></h3>
@@ -94,13 +121,13 @@
               {@const isOpen = openKey === node.key}
               {@const used = calls(node)}
               <li class={{ open: isOpen }} {@attach reveal(isOpen)}>
-                <button type="button" class="row" aria-expanded={isOpen} onclick={() => toggle(node.key, isOpen)}>
+                <button type="button" class={["row", !live && "static"]} aria-expanded={isOpen} onclick={() => toggle(node.key, isOpen)}>
                   <span class={["chevron", isOpen && "turned"]}><Icon name="chevron" /></span>
                   <span class={["method", node.main.method]}>{node.main.method}</span>
                   <code class="path truncate" title={node.main.path}>{node.main.path}</code>
                   <span class="summary muted truncate">{node.main.summary}</span>
                   <span class="hints">{#each hints(node) as h (h)}<Chip>{h}</Chip>{/each}</span>
-                  <span class="num used" title={used ? `${used} calls from clients` : "No client has called this"}>{used || ""}</span>
+                  {#if live}<span class="num used" title={used ? `${used} calls from clients` : "No client has called this"}>{used || ""}</span>{/if}
                 </button>
                 {#if isOpen}
                   <div class="detail"><OperationDetail {node} {docs} /></div>
@@ -112,6 +139,7 @@
       {:else}
         <div class="empty"><strong>No call matches "{text}"</strong>Clear the filter, or look at another resource in the list.</div>
       {/each}
+      {/if}
     {/if}
   </div>
 </div>
@@ -131,6 +159,8 @@
   nav a:hover { background: var(--sunken); color: var(--text); }
   nav a[aria-current="page"] { background: var(--primary-soft); color: var(--primary); }
   nav a.none { opacity: 0.5; }
+  nav + nav { margin-top: 16px; }
+  .group { margin: 0 0 4px; padding: 0 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--faint); }
   .count { font-size: 12px; font-weight: 400; color: var(--faint); font-variant-numeric: tabular-nums; }
 
   .content { min-width: 0; }
@@ -148,6 +178,7 @@
     width: 100%; padding: 8px 12px 8px 8px; text-align: left;
     font: inherit; color: inherit; background: none; border: 0; cursor: pointer;
   }
+  .row.static { grid-template-columns: 16px 68px minmax(180px, 36%) minmax(0, 1fr) auto; }
   li:not(.open) .row:hover { background: var(--sunken); }
   .chevron { display: flex; color: var(--faint); transition: transform 0.12s; }
   .chevron.turned { transform: rotate(90deg); color: var(--text); }
@@ -160,4 +191,16 @@
   .used { color: var(--muted); }
   .detail { padding: 4px 16px 20px 34px; cursor: default; }
   .method:global(.mono) { width: auto; }
+
+  /* a narrow window (a phone): the list of resources goes above the calls, and a row shows the method and the path */
+  @media (max-width: 720px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 16px; }
+    aside { position: static; }
+    nav { flex-direction: row; flex-wrap: wrap; }
+    .group { flex-basis: 100%; }
+    nav + nav { margin-top: 8px; }
+    .row, .row.static { grid-template-columns: 16px 56px minmax(0, 1fr); }
+    .summary, .hints, .used { display: none; }
+    .detail { padding: 4px 8px 16px 12px; }
+  }
 </style>

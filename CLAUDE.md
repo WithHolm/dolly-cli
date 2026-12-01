@@ -61,6 +61,8 @@ A resource-sized change (a new endpoint, a new set of properties, a new page) st
 
 ## Writing docs
 
+Use the skill [write-docs](.claude/skills/write-docs/SKILL.md) for every page that a person reads. It has the style, the templates, a check (`doccheck`), and a reader test by a subagent.
+
 - Documentation goes in [docs/](docs/README.md). The [README](README.md) is a short introduction and a quick start: two minutes to read at most. Do not add sections to it. Add a page to `docs/`, and a link to that page in `docs/README.md`.
 - The text of the *API* page of the portal is the exception: it is in `graph/docs/` because the program embeds it.
 - A reference to another document or file is a real markdown link, `[text](relative/path)`, not a bare name or backticks. The reader checks the text by following the link. Paths are relative to the file that has the link.

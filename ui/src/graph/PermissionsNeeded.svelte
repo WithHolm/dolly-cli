@@ -6,7 +6,7 @@
   import Chip from "../lib/Chip.svelte";
   import CopyButton from "../lib/CopyButton.svelte";
   import ConfirmButton from "../lib/ConfirmButton.svelte";
-  import { GRAPH_APP_ID, altText, callsText, firstKind, kindLabel, learnUrl, permissionList, variantLines, verdict as verdictOf, type NeedKind, type Needs } from "./needs";
+  import { GRAPH_APP_ID, altText, callsText, coverText, firstKind, kindLabel, learnUrl, minimumOf, permissionList, variantLines, verdict as verdictOf, type NeedKind, type Needs } from "./needs";
   import type { ServicePrincipal } from "./types";
 
   // The permissions that the calls of this client need. dollycli notes each call with the kind of token (delegated or application) and
@@ -17,6 +17,8 @@
 
   let needs = $state.raw<Needs | null>(null);
   let chosen = $state<NeedKind | null>(null);
+  // the simplified list takes a permission that covers another one; the detailed list has every permission that the calls name
+  let detailed = $state(false);
 
   async function load() {
     needs = await graph.get<Needs>(`/service-principals/${sp.appId}/needs`);
@@ -65,11 +67,25 @@
     {#if current.minimum.length === 0}
       <p class="sum">No permission data for these {callsText(current.calls)}.</p>
     {:else}
+      {@const shown = minimumOf(current, detailed)}
       <p class="sum">
-        <span class="label">Minimum</span>
-        {#each current.minimum as p, i (p)}{#if i > 0}{", "}{/if}<code>{p}</code>{/each}
-        <CopyButton text={permissionList(current.minimum)} title="Copy the permissions" />
+        <span class="label">{detailed ? "All named" : "Minimum"}</span>
+        {#each shown as p, i (p)}{#if i > 0}{", "}{/if}<code>{p}</code>{/each}
+        <CopyButton text={permissionList(shown)} title="Copy the permissions" />
+        {#if current.covers.length > 0}
+          <label class="switch" title="Simplified: a permission that covers another one is taken, and not both. Detailed: every permission that the calls name.">
+            <input type="checkbox" bind:checked={detailed} /> Detailed
+          </label>
+        {/if}
       </p>
+      {#if !detailed}
+        {#each current.covers as c (c.covered)}
+          <p class="sum faint" title={coverText(c)}>
+            <code>{c.by}</code> covers <code>{c.covered}</code>
+            {#if c.source === "page"}<span>(from {c.pages} pages of Microsoft Learn)</span>{:else if c.source === "name"}<span>(from the names)</span>{:else}<span>(a guess)</span>{/if}
+          </p>
+        {/each}
+      {/if}
       {#each current.assumed as a (a.permission)}
         <p class="sum faint" title={a.note}>Assumed: <code>{a.permission}</code> includes {a.includes.join(", ")}. It is a guess, not from Microsoft's tables.</p>
       {/each}
@@ -146,6 +162,7 @@
   .sum { margin: 0 0 4px; line-height: 1.9; }
   .sum :global(.chip) { margin-right: 6px; }
   .sum code { margin: 0 1px; }
+  .switch { margin-left: 12px; color: var(--muted); font-size: 12px; cursor: pointer; white-space: nowrap; }
   table { margin-top: 4px; }
   .method { display: inline-block; min-width: 3.2em; color: var(--muted); font-size: 12px; font-weight: 600; }
   td .faint { margin-left: 8px; font-size: 12px; }

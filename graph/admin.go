@@ -51,21 +51,7 @@ func (s *Server) adminRoutes() {
 	a.HandleFunc("POST /generate", s.adminProfile(true))
 	a.HandleFunc("GET /history", s.adminHistory)
 	a.HandleFunc("POST /rollback", s.adminRollback)
-	a.HandleFunc("GET /api", func(w http.ResponseWriter, _ *http.Request) {
-		endpoints, unsupported := s.API()
-		if unsupported == nil {
-			unsupported = []UnsupportedCall{}
-		}
-		writeJSON(w, http.StatusOK, map[string]any{
-			"endpoints": endpoints, "unsupported": unsupported, "options": QueryOptions,
-			// the pages of the reference, from the markdown files
-			"pages": s.DocPages(),
-			// what $filter and $search do: the forms that dolly answers, and what Graph says about the properties
-			"filterForms": FilterForms(), "searchForm": SearchDoc(), "filterProperties": filterProperties(endpoints),
-			// for a directory object, what each operator needs on each property, and what sorts: Microsoft's tables
-			"filterRules": filterRules(endpoints),
-		})
-	})
+	a.HandleFunc("GET /api", func(w http.ResponseWriter, _ *http.Request) { writeJSON(w, http.StatusOK, s.APIDocs()) })
 	a.HandleFunc("DELETE /stats", func(w http.ResponseWriter, _ *http.Request) {
 		s.resetStats()
 		w.WriteHeader(http.StatusNoContent)

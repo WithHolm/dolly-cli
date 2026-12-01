@@ -13,6 +13,8 @@ import (
 	"github.com/withholm/dolly-cli/graph/api"
 	"github.com/withholm/dolly-cli/graph/cost"
 	"github.com/withholm/dolly-cli/graph/notify"
+	"github.com/withholm/dolly-cli/graph/provision"
+	"github.com/withholm/dolly-cli/graph/scimserver"
 	"github.com/withholm/dolly-cli/shared"
 )
 
@@ -40,6 +42,11 @@ type Server struct {
 	verify TokenVerifier // the sign-in API, when it runs. Without it, any token works.
 
 	docs docSource // the text of the reference (docs.go)
+
+	opt      ServerOptions
+	syncOnce sync.Once
+	runner   *provision.Runner // the synchronization jobs (sync.go). nil until a job is started
+	scim     *scimserver.Server // the SCIM target that a job can provision to (sync.go)
 }
 
 // TokenInfo is what the sign-in API says about a token.
@@ -64,12 +71,13 @@ type meKey struct{}
 
 // meEndpoints lists /me for the reference: every operation on /users/{id} that Graph also has on
 // /me. They are not routes of their own (meRequest turns /me into /users/{id}), so they are made
-// from the list of the routes, and they cannot differ from it. Graph has no DELETE /me.
+// from the list of the routes, and they cannot differ from it. Graph has no DELETE /me itself (checked in the description of Graph), but it has the deletes
+// below it: /me/manager/$ref, and the items of /me/drive.
 func meEndpoints(eps []Endpoint) []Endpoint {
 	var out []Endpoint
 	for _, e := range eps {
 		rest, ok := strings.CutPrefix(e.Path, BasePath+"/users/{id}")
-		if !ok || e.Method == http.MethodDelete {
+		if !ok || (e.Method == http.MethodDelete && rest == "") {
 			continue
 		}
 		e.Path = BasePath + "/me" + rest
@@ -134,11 +142,13 @@ type ServerOptions struct {
 	// UsageHistory is how long the use of each client over time is kept (in buckets of 10 seconds, for the graphs of the portal). 0 is
 	// an hour. The limits are one minute and one day.
 	UsageHistory time.Duration
+	// SyncTick is how often the runner of the synchronization jobs looks at the jobs. 0 is 250 ms. Tests set it.
+	SyncTick time.Duration
 }
 
 // New makes a server for a world.
 func New(w *World, opt ServerOptions) *Server {
-	s := &Server{world: w, mux: http.NewServeMux(), admin: http.NewServeMux()}
+	s := &Server{world: w, mux: http.NewServeMux(), admin: http.NewServeMux(), opt: opt}
 	s.beh.PageSize = opt.PageSize
 	s.beh.Throttle = opt.Throttle
 	s.docs.init(opt.Docs)
@@ -154,6 +164,11 @@ func New(w *World, opt ServerOptions) *Server {
 	}
 	s.mountAPI()
 	s.adminRoutes()
+	s.scim = scimserver.New(ScimPath)
+	s.syncAdminRoutes()
+	if len(w.SyncActiveJobs()) > 0 { // jobs that were started before the last stop run again
+		s.syncRuntime()
+	}
 	return s
 }
 
@@ -186,6 +201,10 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 		s.receive(w, r)
 		return
 	}
+	if r.URL.Path == ScimPath || strings.HasPrefix(r.URL.Path, ScimPath+"/") { // the SCIM target: not Graph, and not in the call log (it has its own)
+		s.scim.ServeHTTP(w, r)
+		return
+	}
 	id := s.calls.reserve()
 	start := time.Now()
 	call := Call{
@@ -203,7 +222,7 @@ func (s *Server) serve(w http.ResponseWriter, r *http.Request) {
 
 	// The description of the API is public: a client reads /$metadata before it signs in (a guess, from what Graph is known to do: it is not checked).
 	// So is the address of a download (@microsoft.graph.downloadUrl): the real one is "pre-authenticated", and a client does not send its token to it.
-	public := r.Method == http.MethodGet && (r.URL.Path == metadataPath || strings.HasPrefix(r.URL.Path, api.DownloadPrefix))
+	public := r.Method == http.MethodGet && (r.URL.Path == metadataPath || strings.HasPrefix(r.URL.Path, api.DownloadPrefix) || api.IsCDNPath(r.URL.Path))
 	if !public && !strings.HasPrefix(strings.ToLower(r.Header.Get("Authorization")), "bearer ") {
 		writeError(rec, apiErr(http.StatusUnauthorized, "InvalidAuthenticationToken", "Access token is empty."))
 		return

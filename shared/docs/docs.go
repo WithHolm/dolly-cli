@@ -38,6 +38,9 @@ type Page struct {
 	Name        string  `json:"name"`
 	Order       int     `json:"order"`
 	Covers      []Cover `json:"covers,omitempty"`
+	// Group is where the page is in the list: "" for a resource, "usage" for how to use the API (the query
+	// options, batch, metadata). A page of usage can be a guide with no calls.
+	Group string `json:"group,omitempty"`
 	Description string  `json:"description"` // markdown
 	Ops         []Op    `json:"-"`
 	File        string  `json:"-"`
@@ -55,6 +58,26 @@ type Op struct {
 	Key      string    `json:"key"`  // GET /v1.0/users/{id}
 	Body     string    `json:"body"` // markdown, before the first title
 	Sections []Section `json:"sections,omitempty"`
+	Example  *Example  `json:"example,omitempty"` // from the part titled Example
+}
+
+// Example is a request of a call and the status that it gets, from the part "### Example": an http block
+// with the request, and an http block with the status line and, if it helps, the body of the answer. The
+// text has placeholders: {base} is the address of Graph or of Dolly, and {group-id}, {user-id}, and so on
+// are objects that the reader has.
+type Example struct {
+	Method   string   `json:"method"`
+	Path     string   `json:"path"` // {base}/v1.0/groups/{group-id}/members/$ref
+	Headers  []Header `json:"headers,omitempty"`
+	Body     string   `json:"body,omitempty"`
+	Status   int      `json:"status"`
+	Response string   `json:"response,omitempty"` // the body of the answer, when the reader needs something from it
+}
+
+// Header is one header of an example.
+type Header struct {
+	Name  string `json:"name"`
+	Value string `json:"value"`
 }
 
 // Section is a part of a call with a title.
@@ -131,8 +154,16 @@ func parse(file, text string) (Page, error) {
 				}
 				p.Covers = append(p.Covers, Cover{Segment: seg, Section: strings.TrimSpace(section)})
 			}
+		case "group":
+			switch val {
+			case "resources":
+			case "usage":
+				p.Group = val
+			default:
+				return p, fmt.Errorf("group is resources or usage, not %q", val)
+			}
 		default:
-			return p, fmt.Errorf("the front matter has no %q (it has name, order, resource, covers)", key)
+			return p, fmt.Errorf("the front matter has no %q (it has name, order, resource, covers, group)", key)
 		}
 	}
 	if p.Name == "" {
@@ -197,7 +228,89 @@ func parse(file, text string) (Page, error) {
 		return p, fmt.Errorf("a code block is not closed")
 	}
 	endOp()
+	// the part titled Example is the example of the call, not a part with a heading of its own
+	for i := range p.Ops {
+		op := &p.Ops[i]
+		for j, s := range op.Sections {
+			if !strings.EqualFold(s.Title, "Example") {
+				continue
+			}
+			x, err := parseExample(s.Body)
+			if err != nil {
+				return p, fmt.Errorf("the example of %s: %w", op.Key, err)
+			}
+			op.Example = x
+			op.Sections = append(op.Sections[:j], op.Sections[j+1:]...)
+			break
+		}
+	}
 	return p, nil
+}
+
+// parseExample reads the two http blocks of an example: the request, then the status line and the body of the answer.
+func parseExample(text string) (*Example, error) {
+	var blocks [][]string
+	var cur []string
+	in := false
+	for _, line := range strings.Split(text, "\n") {
+		switch t := strings.TrimSpace(line); {
+		case !in && t == "```http":
+			in, cur = true, nil
+		case in && t == "```":
+			in = false
+			blocks = append(blocks, cur)
+		case in:
+			cur = append(cur, line)
+		}
+	}
+	if len(blocks) == 0 {
+		return nil, fmt.Errorf("write an http block with the request (```http)")
+	}
+	if len(blocks) < 2 {
+		return nil, fmt.Errorf("write a second http block with the status line of the answer (HTTP/1.1 204 No Content)")
+	}
+	x := &Example{}
+	head, body := splitBlank(blocks[0])
+	method, target, ok := strings.Cut(strings.TrimSpace(first(head)), " ")
+	if !ok || !methods[method] || !strings.HasPrefix(target, "{base}/") {
+		return nil, fmt.Errorf("the first line of the request is METHOD {base}/path, not %q", first(head))
+	}
+	x.Method, x.Path, x.Body = method, strings.TrimSpace(target), body
+	for _, h := range head[1:] {
+		name, value, ok := strings.Cut(h, ":")
+		if !ok {
+			return nil, fmt.Errorf("a header is Name: value, not %q", h)
+		}
+		x.Headers = append(x.Headers, Header{Name: strings.TrimSpace(name), Value: strings.TrimSpace(value)})
+	}
+	status, response := splitBlank(blocks[1])
+	parts := strings.Fields(first(status))
+	if len(parts) < 2 || !strings.HasPrefix(parts[0], "HTTP/") {
+		return nil, fmt.Errorf("the answer starts with a status line, such as HTTP/1.1 200 OK, not %q", first(status))
+	}
+	n, err := strconv.Atoi(parts[1])
+	if err != nil {
+		return nil, fmt.Errorf("the status is a number, not %q", parts[1])
+	}
+	x.Status, x.Response = n, response
+	return x, nil
+}
+
+// splitBlank gives the lines before the first empty line, and the text after it.
+func splitBlank(lines []string) ([]string, string) {
+	for i, l := range lines {
+		if strings.TrimSpace(l) == "" {
+			return lines[:i], trim(lines[i+1:])
+		}
+	}
+	return lines, ""
+}
+
+func first(lines []string) string {
+	if len(lines) == 0 {
+		return ""
+	}
+	return lines[0]
 }
 
 // trim takes the empty lines from both ends of the text.
@@ -219,6 +332,9 @@ func Check(pages []Page, routes []string, base string) []string {
 	}
 	owned := map[string]string{}
 	for _, p := range pages {
+		if p.Group == "usage" && len(p.Ops) == 0 && !segments[p.Resource] {
+			continue // a guide, such as the query options: it has no calls of its own
+		}
 		for _, seg := range append([]string{p.Resource}, coverSegments(p)...) {
 			if prev, dup := owned[seg]; dup {
 				bad = append(bad, fmt.Sprintf("%s and %s both cover %q", prev, p.File, seg))
@@ -232,7 +348,7 @@ func Check(pages []Page, routes []string, base string) []string {
 				bad = append(bad, fmt.Sprintf("%s: %q is not a call of the API", p.File, op.Key))
 			case seen[op.Key]:
 				bad = append(bad, fmt.Sprintf("%s: %q is there twice", p.File, op.Key))
-			case strings.TrimSpace(op.Body) == "" && len(op.Sections) == 0:
+			case strings.TrimSpace(op.Body) == "" && len(op.Sections) == 0 && op.Example == nil:
 				bad = append(bad, fmt.Sprintf("%s: %q has no text", p.File, op.Key))
 			}
 			seen[op.Key] = true

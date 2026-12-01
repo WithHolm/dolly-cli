@@ -1,9 +1,9 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { altText, callsText, firstKind, learnUrl, permissionList, statusTitle, summarize, variantLines, verdict, type KindNeeds, type NeedRow } from "./needs.ts";
+import { altText, callsText, coverText, firstKind, learnUrl, minimumOf, permissionList, statusTitle, summarize, variantLines, verdict, type KindNeeds, type NeedRow } from "./needs.ts";
 
 const row = (status: NeedRow["status"], extra: Partial<NeedRow> = {}): NeedRow => ({ method: "GET", path: "/v1.0/users", calls: 1, errors: 0, last: "", status, ...extra });
-const kind = (kind: KindNeeds["kind"], calls: number, rows: NeedRow[] = [], extra: Partial<KindNeeds> = {}): KindNeeds => ({ kind, calls, rows, minimum: [], missing: [], unavailable: [], assumed: [], granted: 0, unused: [], lower: [], ...extra });
+const kind = (kind: KindNeeds["kind"], calls: number, rows: NeedRow[] = [], extra: Partial<KindNeeds> = {}): KindNeeds => ({ kind, calls, rows, minimum: [], minimumAll: [], covers: [], missing: [], unavailable: [], assumed: [], granted: 0, unused: [], lower: [], ...extra });
 
 test("verdict: nothing granted, missing, lower, or good", () => {
   assert.equal(verdict(kind("application", 1, [], { minimum: ["A"] })), null);
@@ -63,4 +63,16 @@ test("statusTitle and permissionList", () => {
   assert.match(statusTitle(row("missing")), /none of the permissions/);
   assert.match(statusTitle(row("noData")), /No page of Microsoft Learn/);
   assert.equal(permissionList(["User.Read.All", "Group.Read.All"]), "User.Read.All, Group.Read.All");
+});
+
+test("the simplified list and the detailed one", () => {
+  const k = kind("application", 2, [], { minimum: ["Directory.Read.All"], minimumAll: ["Directory.Read.All", "User.Read.All"] });
+  assert.deepEqual(minimumOf(k, false), ["Directory.Read.All"]);
+  assert.deepEqual(minimumOf(k, true), ["Directory.Read.All", "User.Read.All"]);
+});
+
+test("why a permission was left out says what it rests on", () => {
+  assert.match(coverText({ by: "Directory.Read.All", covered: "User.Read.All", source: "page", pages: 4 }), /every page of Microsoft Learn that names User.Read.All \(4\)/);
+  assert.match(coverText({ by: "A.ReadWrite.All", covered: "A.Read.All", source: "name" }), /by the names/);
+  assert.match(coverText({ by: "G", covered: "H", source: "manual", note: "Why." }), /a guess.*Why\./);
 });

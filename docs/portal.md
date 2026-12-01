@@ -63,6 +63,17 @@ minute to 24 hours. It is gone when dollycli stops, and `DELETE /_dolly/graph/us
 (the empty ones too) and the `limit`. At most 200 clients have a series of their own. A client ID comes from the token, so the clients after
 that are counted together as `other`.
 
+The page *Provisioning* is for the [synchronization jobs](synchronization.md). It has three tabs. *Jobs* lists the jobs with their status, the last run, and how many users and groups
+they synchronized. A job can be started, paused, restarted, run now (the page waits for the run), or deleted. Its dialog has three tabs, named as the pages of Entra are:
+*Admin credentials* (the *Tenant URL*, the *Secret token*, and the *Scope*: *Sync only assigned users and groups*, or *Sync all users and groups*), *Scoping filters* (one list of filters for users and one for groups: a
+filter has clauses of an attribute, an operator, and a value; the clauses of a filter are *and*, and the filters are *or*), and *Schema* (the schema as JSON, and a save is a `PUT`; the server says what is wrong).
+At the top of *Admin credentials*, *Use the built-in SCIM target* fills in the address of the SCIM server that dollycli has. The token is never shown again: an empty field keeps it.
+The settings are the secrets of the service principal, changed with `PATCH /_dolly/graph/sync/service-principals/<id>/secrets` (the Graph call replaces all of them, and the page does not know the token).
+The scoping filters and the schema are the same Graph calls that a tool makes (`GET` and `PUT …/jobs/{id}/schema`), and the rest of the page uses the admin API (`/_dolly/graph/sync`): run now, the settings
+(*Keep secrets in memory only*, and *Run every*), the log, and the SCIM target. *Runs* shows the log, which is a file in the data folder and keeps the last 50,000 entries. *SCIM target* shows what
+[the SCIM target](scim-server.md) holds and the calls it got, and gives its address to use as a `BaseAddress`. The dialog of a service principal has the tab *Provisioning*: with no job it has
+*Set up provisioning*, which makes the job and opens its settings, and with a job it shows the job with the same buttons.
+
 The page *Generator* (next to *Sign-in* in the bar) is a wizard for a [profile](profile.md). You start from the current data (the profile that
 it was made from), the default (Fjordvik, [fjordvik.json](../graph/repo/profiles/fjordvik.json)), Acme (English, for people who are not Norwegian, [acme-english.json](../graph/repo/profiles/acme-english.json)), or a file. Then you go through these steps:
 

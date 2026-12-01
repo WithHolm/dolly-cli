@@ -4,6 +4,7 @@
   import { poll } from "../lib/poll";
   import { route } from "../lib/route.svelte";
   import Chip from "../lib/Chip.svelte";
+  import Dialog from "../lib/Dialog.svelte";
   import Icon from "../lib/Icon.svelte";
   import ObjectPicker from "./ObjectPicker.svelte";
   import { assignableRoles, roleLabel } from "./roles";
@@ -25,6 +26,7 @@
   let principal = $state("");
   let roleId = $state("");
   let fresh = $state(0); // a new number makes a new picker, with nobody chosen
+  let assigning = $state(false); // the dialog to assign a role is open
 
   async function load() {
     data = await graph.get<RoleAssignments>(`/service-principals/${sp.appId}/role-assignments`);
@@ -41,6 +43,7 @@
     if (await succeeded(() => graph.post(`/service-principals/${sp.appId}/role-assignments`, { principalId: principal, appRoleId: chosen }), "Assigned the role.")) {
       principal = "";
       fresh++;
+      assigning = false;
       await load();
     }
   }
@@ -48,6 +51,14 @@
     if (await succeeded(() => graph.del(`/service-principals/${sp.appId}/role-assignments/${encodeURIComponent(a.id)}`), `Removed the role of ${a.principalDisplayName}.`)) await load();
   }
   const typeLabel = (t: Kind) => KINDS.find((k) => k.id === t)?.label ?? t;
+  // A user and a group have a page: a click on the name opens it. A service principal is listed by its object ID, and its page is by client ID, so it has no link.
+  const pageOf = (a: RoleAssignment) =>
+    a.principalType === "User" ? route.href("graph", "users", a.principalId) : a.principalType === "Group" ? route.href("graph", "groups", a.principalId) : "";
+  const summary = $derived.by(() => {
+    const count = (t: Kind) => data?.assignments.filter((a) => a.principalType === t).length ?? 0;
+    const parts: [number, string][] = [[count("User"), "user"], [count("Group"), "group"], [count("ServicePrincipal"), "app"]];
+    return parts.filter(([n]) => n).map(([n, word]) => `${n} ${word}${n === 1 ? "" : "s"}`).join(", ");
+  });
 </script>
 
 {#if sp.builtin}
@@ -67,7 +78,13 @@
     <div class="empty"><strong>This app has no roles</strong>{#if sp.application}Add app roles on its app registration, and then assign them here.{:else}A role that only this tenant needs can be set on the service principal with the Graph API.{/if}</div>
   {:else if data}
     <section>
-      <h3>Assigned</h3>
+      <div class="head">
+        <h3>
+          Assigned <span class="count">{data.assignments.length}</span>{#if summary}<span class="sum">{summary}</span>{/if}
+          {#if data.totalUsers}<span class="sum" title="Users that are assigned, or are members of an assigned group. Each is counted once.">· {data.totalUsers.toLocaleString()} {data.totalUsers === 1 ? "user" : "users"} in all</span>{/if}
+        </h3>
+        <button type="button" class="btn primary" onclick={() => (assigning = true)}>Assign role</button>
+      </div>
       {#if data.assignments.length}
         <table class="t" aria-label="Who has a role of {sp.displayName}">
           <thead><tr><th>Who</th><th>Role</th><th></th></tr></thead>
@@ -75,8 +92,15 @@
             {#each data.assignments as a (a.id)}
               <tr>
                 <td>
-                  <strong>{a.principalDisplayName || a.principalId}</strong>
+                  {#if pageOf(a)}
+                    <a href={pageOf(a)} class="who"><strong>{a.principalDisplayName || a.principalId}</strong></a>
+                  {:else}
+                    <strong>{a.principalDisplayName || a.principalId}</strong>
+                  {/if}
                   <Chip>{typeLabel(a.principalType)}</Chip>
+                  {#if a.principalType === "Group" && a.userCount !== undefined}
+                    <span class="members" title="Users that are direct members of the group">{a.userCount.toLocaleString()} {a.userCount === 1 ? "user" : "users"}</span>
+                  {/if}
                 </td>
                 <td>{roleLabel(roles, a.appRoleId)}</td>
                 <td class="actions">
@@ -91,8 +115,8 @@
       {/if}
     </section>
 
-    <section>
-      <h3>Assign a role</h3>
+    {#if assigning}
+      <Dialog title="Assign a role" onclose={() => (assigning = false)}>
       <form class="form" onsubmit={assign} aria-label="Assign a role">
         <fieldset class="kinds">
           <legend>Who</legend>
@@ -110,9 +134,13 @@
           </select>
           {#if !options.length}<span class="hint">No enabled role is for this kind of principal ({kind === "ServicePrincipal" ? "it needs Applications" : "it needs Users and groups"}).</span>{/if}
         </label>
-        <div><button type="submit" class="btn primary" disabled={!principal || !chosen}>Assign</button></div>
+        <div class="buttons">
+          <button type="button" class="btn ghost" onclick={() => (assigning = false)}>Cancel</button>
+          <button type="submit" class="btn primary" disabled={!principal || !chosen}>Assign</button>
+        </div>
       </form>
-    </section>
+      </Dialog>
+    {/if}
   {/if}
 {/if}
 
@@ -122,7 +150,15 @@
   section { margin-top: 20px; }
   section:first-of-type { margin-top: 4px; }
   .actions { text-align: right; white-space: nowrap; }
-  .form { display: grid; gap: 10px; max-width: 560px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); }
+  .head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .head h3 { margin: 0; }
+  .count { margin-left: 6px; padding: 0 7px; border-radius: 999px; background: var(--sunken); color: var(--muted); font-size: 12px; font-weight: 600; }
+  .sum { margin-left: 8px; color: var(--muted); font-size: 12px; font-weight: 400; }
+  .members { margin-left: 6px; color: var(--muted); font-size: 12px; }
+  .who { color: inherit; text-decoration: none; }
+  .who:hover strong { text-decoration: underline; }
+  .buttons { display: flex; justify-content: flex-end; gap: 8px; }
+  .form { display: grid; gap: 10px; min-width: min(480px, 80vw); }
   .kinds { display: flex; gap: 16px; margin: 0; padding: 0; border: 0; }
   .kinds legend { padding: 0; margin-bottom: 4px; font-weight: 500; }
   .role { display: grid; gap: 2px; font-weight: 500; }

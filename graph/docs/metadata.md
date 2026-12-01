@@ -1,7 +1,8 @@
 ---
 name: Metadata
 resource: $metadata
-order: 9
+group: usage
+order: 3
 ---
 The OData description of the API: the types, their properties and navigation properties, and the entity sets. OData clients and some code generators read it first.
 

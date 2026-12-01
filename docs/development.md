@@ -64,6 +64,7 @@ Some steps are for a **stored** resource only (one that can be made, changed, or
 |---|---|
 | `make test` | Runs the Go tests. |
 | `make ui` | Checks, tests, and builds the portal into `ui/dist`. See [the portal](portal.md). |
+| `make apidocs` | Builds the static API reference into `ui/dist-docs`. See [the API reference site](api-reference-site.md). |
 | `make dev` | A dollycli on port 8651 that builds the portal and the program again at every change ([.air.toml](../.air.toml)). Its data is in memory. |
 | `make compat` | Checks that sign-in libraries work with dollycli. See [library checks](compat/README.md). |
 | `make update-cost`, `make update-query`, `make update-permissions`, `make update-operation-permissions`, `make graph-spec` | Download the data of Microsoft again. See [dollycli Graph](graph.md). |

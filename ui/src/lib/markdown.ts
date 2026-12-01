@@ -1,12 +1,42 @@
 // A small markdown renderer for the documentation files. It makes HTML for {@html}, so it escapes every
 // character of the text first: a file cannot add a tag. It knows what the files use:
 // paragraphs, lists, tables, code blocks, headings from level 4, and in a line: `code`, **bold**, *italic*, and
-// [links](https://…). A link must be http, https, or an address in this page (#…).
+// [links](https://…). A link must be http, https, an address in this page (#…), a page of the reference (/api/…),
+// or a relative path to a file of the repository (it goes to GitHub).
 
 const escapes: Record<string, string> = { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" };
 const escape = (s: string) => s.replace(/[&<>"']/g, (c) => escapes[c]);
 
 const safeLink = (url: string) => /^(https?:\/\/|#)/i.test(url);
+
+// The files are in graph/docs of the repository. A link to another file of it goes to that file on GitHub, so it
+// works in the portal and on the static reference. /api/... is a page of the reference.
+const REPO = "https://github.com/WithHolm/dolly-cli/blob/main/";
+const DOCS_DIR = ["graph", "docs"];
+
+/**
+ * fillDates puts a date in {future-date}: two days from now, to the hour. A date in a file would pass, and the example
+ * would then fail (a subscription must end in the future), so the page makes it when it shows the text.
+ */
+export function fillDates(text: string, now = new Date()): string {
+  if (!text.includes("{future-date}")) return text;
+  const d = new Date(now.getTime() + 2 * 24 * 3600 * 1000);
+  d.setUTCMinutes(0, 0, 0);
+  return text.replaceAll("{future-date}", d.toISOString().replace(".000Z", "Z"));
+}
+
+/** resolve gives the address of a link of a documentation file: as it is, a page of the reference, or a file on GitHub. */
+export function resolveLink(url: string): string {
+  if (/^(https?:\/\/|#)/i.test(url)) return url;
+  if (url.startsWith("/api/")) return "#" + url;
+  if (/^[a-z][a-z0-9+.-]*:/i.test(url) || url.startsWith("/")) return url; // another scheme or an absolute path: refused below
+  const path = [...DOCS_DIR];
+  for (const p of url.split("/")) {
+    if (p === "..") path.pop();
+    else if (p !== "." && p !== "") path.push(p);
+  }
+  return REPO + path.join("/");
+}
 
 /** inline renders the parts of one line of text. */
 function inline(text: string): string {
@@ -15,7 +45,7 @@ function inline(text: string): string {
   let s = escape(text).replace(/`([^`]+)`/g, (_, c: string) => `\u0000${code.push(c) - 1}\u0000`);
   s = s
     .replace(/\[([^\]]+)\]\(([^)\s]+)\)/g, (m, label: string, url: string) => {
-      const href = url.replace(/&amp;/g, "&");
+      const href = resolveLink(url.replace(/&amp;/g, "&"));
       if (!safeLink(href)) return m;
       const external = /^https?:/i.test(href);
       return `<a href="${escape(href)}"${external ? ' target="_blank" rel="noopener noreferrer"' : ""}>${label}</a>`;

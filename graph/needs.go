@@ -76,8 +76,8 @@ func (s *Server) tokenKind(r *http.Request) string {
 // noteNeed notes a call that a route answered. pattern is the route: "GET /v1.0/groups/{id}".
 func (s *Server) noteNeed(r *http.Request, pattern string, status int) {
 	method, path, ok := strings.Cut(pattern, " ")
-	if !ok {
-		return
+	if !ok || path == BasePath+"/$batch" {
+		return // a $batch call is the envelope: its parts are noted, each with its own route
 	}
 	app, kind := strings.ToLower(s.appID(r)), s.tokenKind(r)
 	t := &s.needs
@@ -151,7 +151,11 @@ type KindNeeds struct {
 	// Minimum is a set of permissions that allows every call that has data, with the least privilege: one alternative for each call, and as few
 	// permissions as a simple search finds. Missing is what to add to the permissions that the client has, and that dollycli can grant.
 	Minimum []string `json:"minimum"`
-	Missing []string `json:"missing"`
+	// MinimumAll is the same without the relations between permissions: one alternative for each call, and nothing taken as covered by another permission.
+	// The portal shows it in the detailed view. Covers says, for each permission that Minimum leaves out, which one covers it, and on what that rests.
+	MinimumAll []string            `json:"minimumAll"`
+	Covers     []permissions.Cover `json:"covers"`
+	Missing    []string            `json:"missing"`
 	// Unavailable are permissions of the minimum that the client does not have, and that are not in the list of the permissions of Graph that
 	// dollycli has (the pages of Learn are newer than that list), so dollycli cannot grant them.
 	Unavailable []string `json:"unavailable"`
@@ -205,14 +209,16 @@ func (s *Server) needsOf(app string) Needs {
 
 	catalog, _ := permissions.Load() // the permissions of Graph that dollycli knows. nil if it cannot be read: then nothing is held back.
 	have := map[string]map[string]bool{kindDelegated: {}, kindApplication: {}}
-	names := map[string][]string{} // the permissions of Graph that the client has, as written, by kind
+	direct := map[string]map[string]bool{kindDelegated: {}, kindApplication: {}} // what the client was granted, with no relation between permissions
+	names := map[string][]string{}                                               // the permissions of Graph that the client has, as written, by kind
 	grant := func(kind, value string) {
+		direct[kind][strings.ToLower(value)] = true
 		if l := strings.ToLower(value); !have[kind][l] {
 			have[kind][l] = true
 			if !tokenScopes[l] {
 				names[kind] = append(names[kind], value)
 			}
-			for _, inc := range permissions.Includes(value) { // assumed to be included: see implies.json
+			for _, inc := range permissions.IncludesIn(permissions.Kind(kind), value) { // covered by it: see covers.go and implies.json
 				have[kind][inc] = true
 			}
 		}
@@ -258,9 +264,15 @@ func (s *Server) needsOf(app string) Needs {
 				row.Status = "notSupported"
 			default:
 				row.Status = "missing"
-				for _, alt := range slices.Concat(need.Least, need.Higher) {
-					if allIn(permissions.Alternatives(alt), have[kind]) {
-						row.Status, row.CoveredBy = "covered", alt
+				// an alternative that the client was granted itself is named before one that it has through a relation between permissions
+				for _, held := range []map[string]bool{direct[kind], have[kind]} {
+					for _, alt := range slices.Concat(need.Least, need.Higher) {
+						if allIn(permissions.Alternatives(alt), held) {
+							row.Status, row.CoveredBy = "covered", alt
+							break
+						}
+					}
+					if row.Status == "covered" {
 						break
 					}
 				}
@@ -279,7 +291,7 @@ func (s *Server) needsOf(app string) Needs {
 			}
 			return list[i].Method+list[i].Path < list[j].Method+list[j].Path
 		})
-		k := KindNeeds{Kind: kind, Rows: list, Minimum: []string{}, Missing: []string{}, Unavailable: []string{}}
+		k := KindNeeds{Kind: kind, Rows: list, Minimum: []string{}, MinimumAll: []string{}, Covers: []permissions.Cover{}, Missing: []string{}, Unavailable: []string{}}
 		var all, uncovered [][]string
 		for _, r := range list {
 			k.Calls += r.Calls
@@ -290,12 +302,24 @@ func (s *Server) needsOf(app string) Needs {
 				}
 			}
 		}
-		k.Minimum = minimumSet(all, nil)
 		catalogKind := permissions.Delegated
 		if kind == kindApplication {
 			catalogKind = permissions.Application
 		}
-		for _, p := range minimumSet(uncovered, have[kind]) {
+		covers := func(p string) []string { return permissions.IncludesIn(catalogKind, p) }
+		k.Minimum, k.MinimumAll = minimumSet(all, nil, covers), minimumSet(all, nil, nil)
+		for _, p := range k.MinimumAll {
+			if slices.Contains(k.Minimum, p) {
+				continue
+			}
+			for _, by := range k.Minimum { // the permission of the minimum that covers it
+				if c, ok := permissions.WhyCovered(catalogKind, by, p); ok {
+					k.Covers = append(k.Covers, c)
+					break
+				}
+			}
+		}
+		for _, p := range minimumSet(uncovered, have[kind], covers) {
 			known := catalog == nil
 			if catalog != nil {
 				_, known = catalog.Find(catalogKind, p)
@@ -314,7 +338,7 @@ func (s *Server) needsOf(app string) Needs {
 		}
 		k.Granted, k.Unused, k.Lower = len(names[kind]), []string{}, []Lower{}
 		if k.Granted > 0 {
-			k.Unused, k.Lower = compare(list, names[kind], have[kind], catalog, catalogKind)
+			k.Unused, k.Lower = compare(list, names[kind], have[kind], catalog, catalogKind, covers)
 		}
 		out.Kinds = append(out.Kinds, k)
 	}
@@ -323,7 +347,7 @@ func (s *Server) needsOf(app string) Needs {
 
 // compare sets what the client has against what its calls need. Unused: granted, and named by no call with data. Lower: a granted permission that
 // covers calls only as a higher alternative, while the least ones of those calls are not granted.
-func compare(rows []NeedRow, granted []string, have map[string]bool, catalog *permissions.Catalog, kind permissions.Kind) ([]string, []Lower) {
+func compare(rows []NeedRow, granted []string, have map[string]bool, catalog *permissions.Catalog, kind permissions.Kind, covers func(string) []string) ([]string, []Lower) {
 	named := map[string]bool{}  // every permission that a call with data names, least or higher
 	needed := map[string]bool{} // the permissions that cover a call as a least alternative
 	for _, r := range rows {
@@ -378,12 +402,26 @@ func compare(rows []NeedRow, granted []string, have map[string]bool, catalog *pe
 		g.least = append(g.least, grantable)
 		g.calls += r.Calls
 	}
+	// what the client has when the permission to lower is taken away: the others that it was granted, and what they cover
+	without := func(from string) map[string]bool {
+		out := map[string]bool{}
+		for _, p := range granted {
+			if strings.EqualFold(p, from) {
+				continue
+			}
+			out[strings.ToLower(p)] = true
+			for _, inc := range covers(p) {
+				out[inc] = true
+			}
+		}
+		return out
+	}
 	lower := []Lower{}
 	for from, g := range groups {
 		if blocked[from] {
 			continue
 		}
-		lower = append(lower, Lower{From: from, To: minimumSet(g.least, have), Calls: g.calls})
+		lower = append(lower, Lower{From: from, To: minimumSet(g.least, without(from), covers), Calls: g.calls})
 	}
 	sort.Slice(lower, func(i, j int) bool { return lower[i].From < lower[j].From })
 	return unused, lower
@@ -402,7 +440,7 @@ func allIn(parts []string, have map[string]bool) bool {
 // Each element of calls is the alternatives of one call ("A and B" needs both). `have` are permissions that cost nothing (the client has them
 // already), and they are not in the result. The calls with the fewest alternatives go first, and an alternative with the fewest new permissions wins,
 // then the one with permissions that more calls can use. Last, a permission that no call needs any more is taken out.
-func minimumSet(calls [][]string, have map[string]bool) []string {
+func minimumSet(calls [][]string, have map[string]bool, includes func(string) []string) []string {
 	if len(calls) == 0 {
 		return []string{}
 	}
@@ -426,6 +464,14 @@ func minimumSet(calls [][]string, have map[string]bool) []string {
 	}
 	sort.SliceStable(order, func(a, b int) bool { return len(calls[order[a]]) < len(calls[order[b]]) })
 
+	incMemo := map[string][]string{}
+	inc := func(c string) []string { // what a chosen permission covers
+		if v, ok := incMemo[c]; ok {
+			return v
+		}
+		incMemo[c] = includes(c)
+		return incMemo[c]
+	}
 	chosen := map[string]string{} // in lower case, with the spelling of Microsoft
 	// a permission is held when it is had or chosen, or when one that is chosen is assumed to include it (implies.json): so a permission that
 	// includes another one is taken, and not both. `without` is a chosen permission to leave out of the count.
@@ -435,7 +481,7 @@ func minimumSet(calls [][]string, have map[string]bool) []string {
 			return true
 		}
 		for c := range chosen {
-			if c != without && slices.Contains(permissions.Includes(c), l) {
+			if c != without && includes != nil && slices.Contains(inc(c), l) {
 				return true
 			}
 		}

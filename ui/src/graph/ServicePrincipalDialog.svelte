@@ -9,6 +9,7 @@
   import Tabs from "../lib/Tabs.svelte";
   import { ENTERPRISE_TAG, missingTagAdvice, registrationText } from "./identity";
   import PermissionsPanel from "./PermissionsPanel.svelte";
+  import ProvisioningPanel from "./ProvisioningPanel.svelte";
   import RoleAssignmentsPanel from "./RoleAssignmentsPanel.svelte";
   import type { ServicePrincipal, Usage } from "./types";
   import UsageHistory from "./UsageHistory.svelte";
@@ -37,7 +38,7 @@
   // A built-in service principal (Microsoft Graph) has no users and groups: its roles are the application permissions.
   const TABS = $derived([
     { id: "overview", label: "Overview" },
-    ...(sp.builtin ? [] : [{ id: "users-and-groups", label: "Users and groups" }]),
+    ...(sp.builtin ? [] : [{ id: "users-and-groups", label: "Users and groups" }, { id: "provisioning", label: "Provisioning" }]),
     { id: "sign-in", label: "Sign-in" },
     { id: "permissions", label: "Permissions" },
   ]);
@@ -185,6 +186,8 @@
       {/if}
     {:else if tab === "users-and-groups"}
       <RoleAssignmentsPanel {sp} />
+    {:else if tab === "provisioning"}
+      <ProvisioningPanel {sp} />
     {:else}
       <PermissionsPanel {sp} />
     {/if}

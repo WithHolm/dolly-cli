@@ -22,7 +22,7 @@ import (
 )
 
 // prefixes are the paths that dolly has, or may have soon.
-var prefixes = []string{"/users", "/groups", "/servicePrincipals", "/applications", "/places", "/organization", "/oauth2PermissionGrants", "/subscriptions", "/sites", "/drives", "/me"}
+var prefixes = []string{"/users", "/groups", "/servicePrincipals", "/applications", "/places", "/organization", "/domains", "/oauth2PermissionGrants", "/subscriptions", "/sites", "/drives", "/me"}
 
 // schemas are the schemas that give the properties.
 var schemas = map[string]string{
@@ -34,6 +34,10 @@ var schemas = map[string]string{
 	"desk": "microsoft.graph.desk", "workspace": "microsoft.graph.workspace",
 	"physicalAddress": "microsoft.graph.physicalAddress", "outlookGeoCoordinates": "microsoft.graph.outlookGeoCoordinates",
 	"organization": "microsoft.graph.organization", "verifiedDomain": "microsoft.graph.verifiedDomain",
+	"domain": "microsoft.graph.domain", "domainDnsRecord": "microsoft.graph.domainDnsRecord", "domainState": "microsoft.graph.domainState",
+	"organizationalBrandingProperties": "microsoft.graph.organizationalBrandingProperties", "organizationalBranding": "microsoft.graph.organizationalBranding",
+	"organizationalBrandingLocalization": "microsoft.graph.organizationalBrandingLocalization", "loginPageTextVisibilitySettings": "microsoft.graph.loginPageTextVisibilitySettings",
+	"loginPageLayoutConfiguration": "microsoft.graph.loginPageLayoutConfiguration", "contentCustomization": "microsoft.graph.contentCustomization",
 	"oAuth2PermissionGrant": "microsoft.graph.oAuth2PermissionGrant", "appRoleAssignment": "microsoft.graph.appRoleAssignment",
 	"site": "microsoft.graph.site", "siteCollection": "microsoft.graph.siteCollection", "drive": "microsoft.graph.drive",
 	"baseItem": "microsoft.graph.baseItem", "root": "microsoft.graph.root", "sharepointIds": "microsoft.graph.sharepointIds",
@@ -70,10 +74,10 @@ var filterText = regexp.MustCompile(`Supports \$filter \(([^)]*)\)`)
 // metadataRoots are the types of microsoft.graph that dollycli has, and metadataSets the entity sets and singletons of the container that it has. The OData
 // description that dollycli serves at /$metadata is made from them (csdl.go).
 var (
-	metadataRoots = []string{"entity", "directoryObject", "user", "group", "servicePrincipal", "application", "organization", "oAuth2PermissionGrant", "appRoleAssignment",
+	metadataRoots = []string{"entity", "directoryObject", "user", "group", "servicePrincipal", "application", "organization", "organizationalBrandingProperties", "organizationalBranding", "organizationalBrandingLocalization", "loginPageTextVisibilitySettings", "loginPageLayoutConfiguration", "contentCustomization", "oAuth2PermissionGrant", "appRoleAssignment",
 		"place", "building", "floor", "section", "desk", "room", "workspace", "roomList", "subscription",
 		"baseItem", "site", "drive", "siteCollection", "root", "sharepointIds", "driveItem", "itemReference", "folder", "file", "fileSystemInfo", "quota"}
-	metadataSets = []string{"users", "groups", "servicePrincipals", "applications", "organization", "oauth2PermissionGrants", "directoryObjects", "places", "subscriptions", "sites", "drives", "me"}
+	metadataSets = []string{"users", "groups", "servicePrincipals", "applications", "organization", "domains", "oauth2PermissionGrants", "directoryObjects", "places", "subscriptions", "sites", "drives", "me"}
 )
 
 func main() {

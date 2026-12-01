@@ -1,15 +1,20 @@
-.PHONY: build release tag test ui ui-dev dev compat graph-spec update-cost update-query update-permissions
+.PHONY: build release tag serve generate test ui apidocs ui-dev dev compat graph-spec update-cost update-query update-permissions update-operation-permissions
+
+# Windows needs the .exe suffix on the binary.
+ifeq ($(OS),Windows_NT)
+EXE := .exe
+endif
 
 build:
-	@go build -o bin/dolly ./cmd/dolly
+	@go build -o bin/dolly$(EXE) ./cmd/dolly
 
 # A release build: make release VERSION=1.2.3. It has no --docs flag.
 release:
-	@go build -ldflags "-X main.version=$(VERSION)" -o bin/dolly ./cmd/dolly
+	@go build -ldflags "-X main.version=$(VERSION)" -o bin/dolly$(EXE) ./cmd/dolly
 
 # Tag HEAD with the next semver tag (asks major, minor, or patch). See docs/release.md.
 tag:
-	@scripts/tag.sh
+	@go run ./scripts/tag
 
 serve: ui
 	@go run ./cmd/dolly serve
@@ -26,14 +31,25 @@ test:
 ui:
 	@cd ui && npm ci && npm run check && npm test && npm run build
 
+# The static API reference for GitHub Pages, into ui/dist-docs: the API page of the portal, with its data from
+# cmd/apidocs. VERSION is the version it shows (dev by default). See docs/api-reference-site.md.
+apidocs: ui/node_modules
+	@cd ui && npm run build:apidocs
+	@go run ./cmd/apidocs -o ui/dist-docs/api.json -version "$(or $(VERSION),dev)"
+
 # The portal with live reload on http://localhost:5173. It needs 'dolly serve' on port 8650.
 ui-dev:
 	@cd ui && npm run dev
 
 # Dolly on http://127.0.0.1:8651 with data in memory. It builds the portal and the program again at every change
 # (see .air.toml). It is for development, and for the checks that need a running server.
-dev:
-	@air
+dev: ui/node_modules
+	@air --build.bin ./tmp/dolly$(EXE)
+
+# The portal dependencies. They install the first time, and again when package-lock.json changes.
+ui/node_modules: ui/package-lock.json
+	@npm --prefix ui ci
+	@touch ui/node_modules
 
 # Check that sign-in libraries (MSAL, @azure/identity, oidc-client-ts, openid-client) work with dollycli. It builds dollycli, starts
 # it on ports 8661 and 8662, and checks every case. It needs Node and Chromium. See docs/compat/README.md.
@@ -44,9 +60,9 @@ compat:
 # checked against (graph/spec). It downloads 44 MB. Run it when you want newer data,
 # and commit the extract. The description is MIT licensed.
 graph-spec:
-	@curl -sfL -o /tmp/graph-openapi-v1.0.yaml https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/master/openapi/v1.0/openapi.yaml
-	@curl -sfL -o /tmp/graph-v1.0-metadata.xml https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/master/clean_v10_metadata/cleanMetadata.xml
-	@go run ./graph/spec/gen -in /tmp/graph-openapi-v1.0.yaml -out graph/spec/graph-v1.0.json -csdl /tmp/graph-v1.0-metadata.xml -csdl-out graph/spec/metadata-v1.0.xml
+	@curl -sfL --create-dirs -o tmp/graph-openapi-v1.0.yaml https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/master/openapi/v1.0/openapi.yaml
+	@curl -sfL --create-dirs -o tmp/graph-v1.0-metadata.xml https://raw.githubusercontent.com/microsoftgraph/msgraph-metadata/master/clean_v10_metadata/cleanMetadata.xml
+	@go run ./graph/spec/gen -in tmp/graph-openapi-v1.0.yaml -out graph/spec/graph-v1.0.json -csdl tmp/graph-v1.0-metadata.xml -csdl-out graph/spec/metadata-v1.0.xml
 
 # Download Microsoft's documents about Graph throttling (the cost of each call, and the
 # limits) into graph/cost/raw. It changes nothing else. Then ask Claude to make

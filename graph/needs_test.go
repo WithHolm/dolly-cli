@@ -273,13 +273,13 @@ func TestMinimumSet(t *testing.T) {
 		"all had":                        {[][]string{{"A"}}, []string{"a"}, []string{}},
 		"a part of an and is had":        {[][]string{{"A and B", "C and D"}}, []string{"a"}, []string{"B"}},
 	} {
-		if got := minimumSet(c.calls, setOf(c.have)); !slices.Equal(got, c.want) {
+		if got := minimumSet(c.calls, setOf(c.have), nil); !slices.Equal(got, c.want) {
 			t.Errorf("%s: %v, want %v", name, got, c.want)
 		}
 	}
 	// every call has a covered alternative in the result (checked on a larger set)
 	calls := [][]string{{"A", "B", "C"}, {"B", "D"}, {"C", "D", "E"}, {"E"}, {"A and F", "G"}, {"G", "H"}}
-	got := minimumSet(calls, nil)
+	got := minimumSet(calls, nil, nil)
 	for _, alts := range calls {
 		ok := false
 		for _, alt := range alts {
@@ -297,4 +297,44 @@ func setOf(list []string) map[string]bool {
 		m[strings.ToLower(p)] = true
 	}
 	return m
+}
+
+// The simplified minimum takes a permission that covers another one, and the detailed one (minimumAll) lists every permission that the calls name, and says which
+// permission covers what the simplified one left out.
+func TestNeeds_TheMinimumIsSimplifiedAndTheDetailedOneIsNot(t *testing.T) {
+	w := Generate(Options{Users: 10, Seed: 1})
+	h := New(w, ServerOptions{}).Handler()
+	app := w.ListServicePrincipals()[0]["appId"].(string)
+	application := jwt(map[string]any{"appid": app, "roles": []string{"x"}})
+	callAs(h, application, "GET", "/v1.0/users")
+	callAs(h, application, "GET", "/v1.0/groups")
+	k := kindOf(needsOf(t, h, app), "application")
+	if !slices.Contains(k.MinimumAll, "User.Read.All") || len(k.MinimumAll) < len(k.Minimum) {
+		t.Fatalf("minimumAll %v, minimum %v", k.MinimumAll, k.Minimum)
+	}
+	for _, c := range k.Covers {
+		if slices.Contains(k.Minimum, c.Covered) || !slices.Contains(k.Minimum, c.By) || c.Source == "" {
+			t.Errorf("a cover is of a permission that the minimum left out, by one it has: %+v (minimum %v)", c, k.Minimum)
+		}
+	}
+	if len(k.MinimumAll) != len(k.Minimum)+len(k.Covers) {
+		t.Errorf("every permission left out says who covers it: all %v, minimum %v, covers %+v", k.MinimumAll, k.Minimum, k.Covers)
+	}
+}
+
+// A call with a permission that the client has through a relation is covered, and CoveredBy names the permission that it was granted.
+func TestNeeds_ACoverMakesACallCovered(t *testing.T) {
+	w := Generate(Options{Users: 10, Seed: 1})
+	h := New(w, ServerOptions{}).Handler()
+	app := w.ListServicePrincipals()[0]["appId"].(string)
+	application := jwt(map[string]any{"appid": app, "roles": []string{"x"}})
+	callAs(h, application, "GET", "/v1.0/users")
+	body := fmt.Sprintf(`{"resourceAppId":%q,"kind":"application","value":"Directory.ReadWrite.All"}`, permissions.GraphAppID)
+	if rec := send(h, "POST", "/_dolly/service-principals/"+app+"/grants", body); rec.Code > 299 {
+		t.Fatalf("%d %s", rec.Code, rec.Body)
+	}
+	k := kindOf(needsOf(t, h, app), "application")
+	if r := rowOf(k, "GET", "/v1.0/users"); r == nil || r.Status != "covered" || r.CoveredBy != "Directory.ReadWrite.All" {
+		t.Errorf("%+v", r)
+	}
 }

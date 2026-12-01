@@ -8,6 +8,7 @@
   import Organization from "./Organization.svelte";
   import ServicePrincipals from "./ServicePrincipals.svelte";
   import Sites from "./Sites.svelte";
+  import Provisioning from "./Provisioning.svelte";
   import Subscriptions from "./Subscriptions.svelte";
   import Users from "./Users.svelte";
 
@@ -19,6 +20,7 @@
     { id: "service-principals", label: "Service principals", page: ServicePrincipals },
     { id: "sites", label: "Sites", page: Sites },
     { id: "subscriptions", label: "Subscriptions", page: Subscriptions },
+    { id: "provisioning", label: "Provisioning", page: Provisioning },
     { id: "organization", label: "Organization", page: Organization },
     { id: "data", label: "Data", page: Data },
     { id: "history", label: "History", page: History },

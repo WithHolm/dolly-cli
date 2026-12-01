@@ -38,6 +38,11 @@
         <Member Name="public" Value="3" />
         <Member Name="unknownFutureValue" Value="4" />
       </EnumType>
+      <EnumType Name="layoutTemplateType">
+        <Member Name="default" Value="0" />
+        <Member Name="verticalSplit" Value="1" />
+        <Member Name="unknownFutureValue" Value="10" />
+      </EnumType>
       <EnumType Name="mdmAuthority">
         <Member Name="unknown" Value="0" />
         <Member Name="intune" Value="1" />
@@ -171,6 +176,12 @@
         <Property Name="isPublisherAttested" Type="Edm.Boolean" />
         <Property Name="lastCertificationDateTime" Type="Edm.DateTimeOffset" />
       </ComplexType>
+      <ComplexType Name="contentCustomization">
+        <Property Name="attributeCollection" Type="Collection(microsoft.graph.keyValue)" Nullable="false" />
+        <Property Name="attributeCollectionRelativeUrl" Type="Edm.String" />
+        <Property Name="registrationCampaign" Type="Collection(microsoft.graph.keyValue)" Nullable="false" />
+        <Property Name="registrationCampaignRelativeUrl" Type="Edm.String" />
+      </ComplexType>
       <ComplexType Name="customSecurityAttributeValue" OpenType="true" />
       <ComplexType Name="dateTimeTimeZone">
         <Property Name="dateTime" Type="Edm.String" Nullable="false" />
@@ -179,6 +190,7 @@
       <ComplexType Name="deleted">
         <Property Name="state" Type="Edm.String" />
       </ComplexType>
+      <ComplexType Name="Dictionary" OpenType="true" />
       <ComplexType Name="employeeOrgData">
         <Property Name="costCenter" Type="Edm.String" />
         <Property Name="division" Type="Edm.String" />
@@ -276,6 +288,19 @@
         <Property Name="displayName" Type="Edm.String" />
         <Property Name="locale" Type="Edm.String" />
       </ComplexType>
+      <ComplexType Name="loginPageLayoutConfiguration">
+        <Property Name="isFooterShown" Type="Edm.Boolean" />
+        <Property Name="isHeaderShown" Type="Edm.Boolean" />
+        <Property Name="layoutTemplateType" Type="microsoft.graph.layoutTemplateType" />
+      </ComplexType>
+      <ComplexType Name="loginPageTextVisibilitySettings">
+        <Property Name="hideAccountResetCredentials" Type="Edm.Boolean" />
+        <Property Name="hideCannotAccessYourAccount" Type="Edm.Boolean" />
+        <Property Name="hideForgotMyPassword" Type="Edm.Boolean" />
+        <Property Name="hidePrivacyAndCookies" Type="Edm.Boolean" />
+        <Property Name="hideResetItNow" Type="Edm.Boolean" />
+        <Property Name="hideTermsOfUse" Type="Edm.Boolean" />
+      </ComplexType>
       <ComplexType Name="mailboxDetails">
         <Property Name="emailAddress" Type="Edm.String" />
         <Property Name="externalDirectoryObjectId" Type="Edm.String" />
@@ -331,6 +356,7 @@
       <ComplexType Name="optionalClaims">
         <Property Name="accessToken" Type="Collection(microsoft.graph.optionalClaim)" />
         <Property Name="idToken" Type="Collection(microsoft.graph.optionalClaim)" />
+        <Property Name="kerberosTicket" Type="Collection(microsoft.graph.optionalClaim)" />
         <Property Name="saml2Token" Type="Collection(microsoft.graph.optionalClaim)" />
       </ComplexType>
       <ComplexType Name="outlookGeoCoordinates">
@@ -556,6 +582,7 @@
       <ComplexType Name="storagePlanInformation">
         <Property Name="upgradeAvailable" Type="Edm.Boolean" />
       </ComplexType>
+      <ComplexType Name="stringDictionary" BaseType="microsoft.graph.Dictionary" OpenType="true" />
       <ComplexType Name="systemFacet" />
       <ComplexType Name="timeZoneBase">
         <Property Name="name" Type="Edm.String" />
@@ -827,13 +854,53 @@
         <Property Name="technicalNotificationMails" Type="Collection(Edm.String)" Nullable="false" />
         <Property Name="tenantType" Type="Edm.String" />
         <Property Name="verifiedDomains" Type="Collection(microsoft.graph.verifiedDomain)" Nullable="false" />
+        <NavigationProperty Name="branding" Type="microsoft.graph.organizationalBranding" ContainsTarget="true" />
+      </EntityType>
+      <EntityType Name="organizationalBranding" BaseType="microsoft.graph.organizationalBrandingProperties">
+        <NavigationProperty Name="localizations" Type="Collection(microsoft.graph.organizationalBrandingLocalization)" ContainsTarget="true" />
+      </EntityType>
+      <EntityType Name="organizationalBrandingLocalization" BaseType="microsoft.graph.organizationalBrandingProperties" />
+      <EntityType Name="organizationalBrandingProperties" BaseType="microsoft.graph.entity" Abstract="true">
+        <Property Name="backgroundColor" Type="Edm.String" />
+        <Property Name="backgroundImage" Type="Edm.Stream" />
+        <Property Name="backgroundImageRelativeUrl" Type="Edm.String" />
+        <Property Name="bannerLogo" Type="Edm.Stream" />
+        <Property Name="bannerLogoRelativeUrl" Type="Edm.String" />
+        <Property Name="cdnList" Type="Collection(Edm.String)" />
+        <Property Name="contentCustomization" Type="microsoft.graph.contentCustomization" />
+        <Property Name="customAccountResetCredentialsUrl" Type="Edm.String" />
+        <Property Name="customCannotAccessYourAccountText" Type="Edm.String" />
+        <Property Name="customCannotAccessYourAccountUrl" Type="Edm.String" />
+        <Property Name="customCSS" Type="Edm.Stream" />
+        <Property Name="customCSSRelativeUrl" Type="Edm.String" />
+        <Property Name="customForgotMyPasswordText" Type="Edm.String" />
+        <Property Name="customPrivacyAndCookiesText" Type="Edm.String" />
+        <Property Name="customPrivacyAndCookiesUrl" Type="Edm.String" />
+        <Property Name="customResetItNowText" Type="Edm.String" />
+        <Property Name="customTermsOfUseText" Type="Edm.String" />
+        <Property Name="customTermsOfUseUrl" Type="Edm.String" />
+        <Property Name="favicon" Type="Edm.Stream" />
+        <Property Name="faviconRelativeUrl" Type="Edm.String" />
+        <Property Name="headerBackgroundColor" Type="Edm.String" />
+        <Property Name="headerLogo" Type="Edm.Stream" />
+        <Property Name="headerLogoRelativeUrl" Type="Edm.String" />
+        <Property Name="loginPageLayoutConfiguration" Type="microsoft.graph.loginPageLayoutConfiguration" />
+        <Property Name="loginPageTextVisibilitySettings" Type="microsoft.graph.loginPageTextVisibilitySettings" />
+        <Property Name="signInPageText" Type="Edm.String" />
+        <Property Name="squareLogo" Type="Edm.Stream" />
+        <Property Name="squareLogoDark" Type="Edm.Stream" />
+        <Property Name="squareLogoDarkRelativeUrl" Type="Edm.String" />
+        <Property Name="squareLogoRelativeUrl" Type="Edm.String" />
+        <Property Name="usernameHintText" Type="Edm.String" />
       </EntityType>
       <EntityType Name="place" BaseType="microsoft.graph.entity" Abstract="true">
         <Property Name="address" Type="microsoft.graph.physicalAddress" />
+        <Property Name="customProperties" Type="microsoft.graph.stringDictionary" />
         <Property Name="displayName" Type="Edm.String" Nullable="false" />
         <Property Name="geoCoordinates" Type="microsoft.graph.outlookGeoCoordinates" />
         <Property Name="isWheelChairAccessible" Type="Edm.Boolean" />
         <Property Name="label" Type="Edm.String" />
+        <Property Name="lastUpdatedTime" Type="Edm.DateTimeOffset" />
         <Property Name="parentId" Type="Edm.String" />
         <Property Name="phone" Type="Edm.String" />
         <Property Name="placeId" Type="Edm.String" />

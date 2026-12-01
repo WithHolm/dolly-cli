@@ -25,6 +25,8 @@ type World struct {
 	Assignments  []Assignment `json:"assignments"`
 	// Grants are the consents to delegated permissions (grants.go).
 	Grants []Grant `json:"oauth2PermissionGrants,omitempty"`
+	// SyncJobs are the synchronization jobs of the service principals (sync_jobs.go).
+	SyncJobs []*SyncJob `json:"synchronizationJobs,omitempty"`
 	// Managers links a user ID to the ID of the manager, both in lowercase.
 	Managers map[string]string `json:"managers,omitempty"`
 	// Places are buildings, floors, sections, desks, rooms, workspaces, and room
@@ -38,7 +40,12 @@ type World struct {
 	Items []*Item `json:"items,omitempty"`
 	blobs map[string][]byte
 	// Organization is the tenant (organization.go).
-	Organization      Object              `json:"organization,omitempty"`
+	Organization Object `json:"organization,omitempty"`
+	// PendingDomains are the domains that were added and are not verified yet (domains.go). The verified ones are in the organization.
+	PendingDomains []string `json:"pendingDomains,omitempty"`
+	// Branding is the default branding and its localizations (branding.go). Nil is a branding that was never changed: the default, with nothing set. BrandingGone is a tenant that deleted it.
+	Branding          []*BrandingLocale   `json:"branding,omitempty"`
+	BrandingGone      bool                `json:"brandingGone,omitempty"`
 	RoomListMembersOf map[string][]string `json:"roomListMembers,omitempty"`
 
 	// Admin is the user principal name of the admin account of the owner, when it is not the one of the default profile (a.philip@acme.example).
@@ -64,6 +71,11 @@ type World struct {
 	// the applications, by the lowercase object ID and by the lowercase appId
 	apps        map[string]Object
 	appsByAppID map[string]Object
+
+	// the secrets of the synchronization jobs, by the lowercase ID of the service principal, and the settings of the runner (sync_jobs.go). Both come from
+	// events, so a replay makes them
+	syncSecrets  map[string]map[string]string
+	syncSettings SyncSettings
 
 	j *journal // the files of the data. nil: the world is only in memory
 }
@@ -109,8 +121,10 @@ func (w *World) index() {
 // lock stay. Call it with the lock held.
 func (w *World) replaceWith(o *World) {
 	w.Seed, w.Users, w.Groups, w.SPs, w.Assignments, w.Managers = o.Seed, o.Users, o.Groups, o.SPs, o.Assignments, o.Managers
-	w.Grants, w.Applications = o.Grants, o.Applications
-	w.Places, w.RoomListMembersOf, w.Organization = o.Places, o.RoomListMembersOf, o.Organization
+	w.Grants, w.Applications, w.SyncJobs = o.Grants, o.Applications, o.SyncJobs
+	w.syncSecrets, w.syncSettings = o.syncSecrets, o.syncSettings
+	w.Places, w.RoomListMembersOf, w.Organization, w.PendingDomains, w.Branding = o.Places, o.RoomListMembersOf, o.Organization, o.PendingDomains, o.Branding
+	w.BrandingGone = o.BrandingGone
 	w.Sites, w.Drives, w.Items = o.Sites, o.Drives, o.Items
 	w.Admin = o.Admin
 	w.Profile = o.Profile
