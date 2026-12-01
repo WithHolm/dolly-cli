@@ -1,80 +1,94 @@
-# Plan: synchronization jobs
+# Plan: make synchronization jobs run (SCIM provisioning)
 
-Status: plan only. No code is written. Nothing changes until the open question at the end is answered.
+Status: steps A to D are implemented (see [synchronization.md](docs/synchronization.md) and [scim-server.md](docs/scim-server.md)). Step D decisions: the target is in memory only, and any non-empty bearer token is accepted. Decisions: the token is saved by default, with a switch for memory only (admin API, not Graph); run results are always saved in `sync-runs.jsonl`, 50,000 entries at most; the interval is a setting of the admin API, and there is no `--sync-interval` flag.
+
+The first step (the jobs API, see [synchronization.md](docs/synchronization.md)) is done: a job is a record with a state, and nothing runs. This plan is the step after it: a started job
+runs on a timer and provisions the users and groups of the world to a SCIM endpoint.
 
 ## Goal
 
-Serve the Graph synchronization jobs of a service principal, so a tool that sets up provisioning (for example a SCIM job) can create and run a job against dollycli.
+A tool (or a person) can set up a SCIM provisioning job against dollycli exactly as against Entra: set the credentials, read and edit the schema, start the job, and watch it
+run. The job calls the SCIM endpoint that was set, and `status` shows what happened. Dollycli is a test double for the Graph side, so the SCIM endpoint under test is the app of
+the user.
 
 ## What was checked
 
 | Source | What it said |
 | --- | --- |
-| Spec ([graph-v1.0.json](graph/spec/graph-v1.0.json)) | About 56 routes under `/servicePrincipals/{id}/synchronization`. `/applications/{id}/synchronization` mirrors them. The spec has **no schemas** for these types, so the property lists come from Learn. |
-| Learn (commit pinned in [SOURCE.json](graph/cost/raw/SOURCE.json)) | `POST jobs` needs only `templateId`. It must match a template of the service principal. The text says `201 Created`, the example says `200 OK`. The job starts disabled. `start`, `pause` and `restart` answer `204`. A job has `id`, `templateId`, `schedule {expiration, interval, state}` and `status {code, ...}`. A new job has status code `NotConfigured`, a paused job `Paused`. |
-| Real Graph (Graph Explorer proxy) | **Blocked.** The sample tenant has no sync permission. `GET /servicePrincipals/{id}/synchronization/jobs`, `templates`, `secrets` and `jobs/{id}` all answer `401` with an empty message. `GET .../synchronization` answers `404` from `syncfabric`. No response shape and no error text can be checked. |
+| Spec ([graph-v1.0.json](graph/spec/graph-v1.0.json)) | The routes exist: `PUT` and `GET .../synchronization/secrets`, `GET` and `PATCH .../jobs/{id}/schema`, `POST .../jobs/{id}/validateCredentials`, `POST .../jobs/{id}/provisionOnDemand`, `GET .../schema/directories`, `POST .../directories/{id}/discover`, `GET .../schema/functions()` and `filterOperators()`, `POST .../schema/parseExpression`. **No schemas** for the types: shapes come from Learn. |
+| Learn (commit pinned in [SOURCE.json](graph/cost/raw/SOURCE.json)) | `synchronizationStatus`, `synchronizationTaskExecution` (counts, `state`: `Succeeded`, `Failed`, `EntryLevelErrors`), `synchronizationProgress`, `synchronizationQuarantine` (reasons, `nextAttempt`) are read. The job runs "periodically in the background, polling for changes in one directory, and pushing them to another". Not yet read: the schema, rule, and attribute-mapping pages, `secrets`, `validateCredentials`, `provisionOnDemand`. Reading them is step 1. |
+| Real Graph (Graph Explorer proxy) | **Blocked** for the whole `synchronization` tree: 401 on `jobs`, `templates`, `secrets`, 404 on `/synchronization` (see the first plan). Nothing here can be checked against it. |
+| What the SCIM calls of Entra look like | From memory of the SCIM guidance of Microsoft: `GET /Users?filter=userName eq "x"` to look up, `POST /Users`, `PATCH /Users/{id}` with `Operations`, `DELETE`, the same for `/Groups`, and a first `GET /Users?filter=...` as the credentials test. **Guess** until Learn is read in step 1. |
 
 ## Behaviors
 
-All of these are *guess* (from Learn only), except where noted.
+All are *guess* unless marked. The real service cannot be asked.
 
 | Behavior | Mark |
 | --- | --- |
-| `GET /servicePrincipals/{id}/synchronization/jobs` lists the jobs of the service principal | guess |
-| `POST .../jobs` with `{"templateId": "..."}` makes a job, status `NotConfigured`, schedule state `Disabled`, answers `201` | guess (Learn text and example disagree on 201 or 200) |
-| `POST .../jobs` with an unknown `templateId` is refused | guess (the error text is unknown) |
-| `GET .../jobs/{jobId}` and `DELETE .../jobs/{jobId}` | guess |
-| `POST .../jobs/{jobId}/start`, `pause`, `restart` answer `204` and change `status.code` and `schedule.state` | checked in Learn (the codes); the state changes are a guess |
-| `GET .../synchronization/templates` lists a few fixed templates, one of them `scim` | guess. The id `scim` for the custom app is from memory and is not checked. |
-| An id of a service principal that does not exist gives the same `404` as the other service principal routes | guess |
-| Nothing really synchronizes. A started job never calls an outside endpoint. | decision |
+| `PUT .../synchronization/secrets` takes `{"value":[{"key":"BaseAddress","value":"…"},{"key":"SecretToken","value":"…"}]}` and answers 204. `GET` gives the keys, with the token value left out. | guess (the keys are from memory; Learn names them in the page of `secrets`, to read) |
+| `GET .../jobs/{id}/schema` gives `directories` and `synchronizationRules` (object mappings with attribute mappings). A new `scim` job has a default schema: users and groups, `userName`, `displayName`, `emails`, `active`, `externalId` | guess |
+| `PATCH .../jobs/{id}/schema` replaces the rules and directories it is given | guess |
+| `POST .../validateCredentials` calls `GET {BaseAddress}/Users?count=1` with the token and answers 204, or 400 with the reason | guess |
+| A job with no `BaseAddress` stays `NotConfigured` after `start`. With credentials, `start` makes it run | guess (Learn says `NotConfigured` is "no authorization was provided") |
+| A run (a cycle) is the first one: it provisions every user and group in scope. Later ones send only the changes since the last | checked in Learn (initial and incremental cycles are in the overview of Entra); the exact calls are a guess |
+| The scope is the users and groups that are **assigned** to the service principal (the app role assignments dollycli has), unless the schema scopes otherwise | guess (it is the default of Entra, from memory) |
+| A run writes `status.lastExecution`, `lastSuccessfulExecution`, `synchronizedEntryCountByType`, `steadyState*Time`, with the counts of `synchronizationTaskExecution` | checked in Learn (the property names); the values are what the run did |
+| Too many failed entries puts the job in `Quarantine`, with a reason and `nextAttempt`. `start` clears it | checked in Learn (the codes); the threshold is a guess |
+| `schedule.interval` is the time between runs. Dollycli runs on a shorter, settable interval (see the question) | decision |
+| A job only calls the `BaseAddress` that was set. Nothing else leaves dollycli | decision |
 
 ## Scope
 
-In:
+In, in this order (each is a step that can stop there):
 
-- `GET`, `POST` on `/servicePrincipals/{id}/synchronization/jobs`
-- `GET`, `DELETE` on `.../jobs/{jobId}`
-- `POST .../jobs/{jobId}/start`, `pause`, `restart`
-- `GET /servicePrincipals/{id}/synchronization/templates`
-- Jobs live in the world, so they survive a restart and show in the journal like other objects.
+- **Step A: credentials and schema.** `PUT` and `GET` secrets, `GET` and `PATCH` of the schema, `validateCredentials`, a default `scim` schema.
+- **Step B: the runner.** A scheduler that runs the active jobs on an interval, a manual trigger (admin API, and a call to the portal later) so a test does not wait, and the run results in `status`.
+- **Step C: the SCIM client.** The initial cycle and the incremental cycle against `BaseAddress`, with the attribute mappings that the schema has (copy of an attribute, a constant, and a few expressions: see the risks). Quarantine on a high error rate.
+- **Step D: the SCIM server of dollycli (optional).** A `/scim/v2` target, so a job has an endpoint to provision to with no app of the user. It is not a Graph resource.
 
 Out:
 
-- The job **schema**: `jobs/{id}/schema`, `schema/directories`, `discover`, `filterOperators()`, `functions()`, `parseExpression`. These hold the attribute mappings and the rules of a job. Without them a `scim` job is created but has no mappings, so a tool that does `GET schema`, edits the mappings and does `PATCH schema` fails with `404`. See the open question.
-- `provisionOnDemand`, `validateCredentials`, `secrets`, `bulkUpload`, `acquireAccessToken`
-- `GET`, `PUT`, `DELETE` on `.../synchronization` itself
-- The whole `/applications/{id}/synchronization` mirror
-- A portal page
-- The SCIM protocol itself (`/scim/v2`). It is not a Graph resource.
+- `provisionOnDemand`, `bulkUpload`, `acquireAccessToken`, `discover`, the same routes under `/applications/{id}`, the portal page. Maybe later.
+- Writing back (a job that provisions *into* Entra from an HR system). Only Entra to SCIM.
+- Real expression language: only the functions that the default schema needs.
 
 ## Files that change
 
-Follows the order of [Add a route to Graph](docs/development.md#add-a-route-to-graph).
+Follows [Add a route to Graph](docs/development.md#add-a-route-to-graph).
 
-1. Spec: add the synchronization types to [graph-v1.0.json](graph/spec/graph-v1.0.json) (by hand, because `make graph-spec` has no schemas for them).
-2. Docs: a page in [docs/](docs/README.md), linked from [docs/README.md](docs/README.md). It says which parts are guesses, and why (the real Graph cannot be asked).
-3. Relations: a new job store in `graph/repo/`, next to the service principals.
-4. Tests that fail first, in `graph/` (the routes) and `graph/repo/` (the store).
-5. The routes, in a new file in `graph/`.
-6. OData tests and details (`$select`, `$count`, paging of the list).
-7. Cost and permissions: run `make update-operation-permissions` and commit [graph/permissions/operations](graph/permissions/operations/README.md). The test `TestOperationPermissions_EveryServedRouteHasItsData` fails until then, as expected.
-8. Check: `go test ./...`. No change in `ui/`, so no `npm` run.
+1. Spec and metadata: the types of the schema (by hand, `make graph-spec` has no schemas for them).
+2. Docs: extend [synchronization.md](docs/synchronization.md), and the page of the API ([graph/docs](graph/docs/service-principals.md)).
+3. Store ([graph/repo/sync_jobs.go](graph/repo/sync_jobs.go)): the credentials, the schema, and the run state. New events (`syncjob.secrets`, `syncjob.schema`). Whether the token and the runs are in the journal is the second question below.
+4. A new package, for example `graph/provision`, with the scheduler and the SCIM client. It reads the world through a small interface, and it has no import of the server.
+5. Routes in [graph/api/sync_jobs.go](graph/api/sync_jobs.go), a new file for the schema, and the mount.
+6. Tests that fail first. The SCIM client is tested against an `httptest` SCIM server that the test writes. The scheduler is tested with a fake clock.
+7. Permission data (`make update-operation-permissions`) and the cost default (the routes are in no table).
+8. Check: `go test ./...`. The portal is not changed in A to C, so no `npm` run.
 
 ## Risks
 
-- **Wrong shape.** All shapes are guesses from Learn. A client that reads a field that Learn does not show will get nothing. The docs page must say so.
-- **No secrets.** `secrets` is out of scope, so a job holds no credential.
-- **Portal.** No value of a job is shown in the portal, so no link or HTML risk.
-- **Looks real, does nothing.** A job with status `Running` pushes nothing. The docs page must say so, so nobody trusts it as a test of a real SCIM endpoint.
+- **A secret in the data.** `SecretToken` is a credential. The state file is plain JSON and it is a history, so a token in an event stays there. [principal.go](graph/repo/principal.go) keeps only a hash for a client secret for this reason.
+- **Calls out of dollycli.** Until now dollycli only answered. A job now sends HTTP to an address that a tool gave. It must call only the `BaseAddress` of a started job, never follow a redirect to another host, have a timeout, and not run at all unless the job was started. Any call can reach a private address: say so in the docs.
+- **Looks real, but is not.** The attribute mappings of Entra have an expression language (`Switch`, `Join`, `ToLower`, and more). Dollycli would run a few, and refuse or skip the rest. A mapping that works here may not work in Entra, and the reverse. The docs say so.
+- **Wrong shape.** The schema is the largest shape and all of it is a guess from Learn.
+- **A run must not change what a test sees.** A job that runs in the background makes calls at times that a test does not choose. It is off unless a job is started, and the manual trigger makes tests exact.
+- **Load.** One goroutine for the scheduler, a limit on the calls of a run, and a stop when the job is paused or deleted, or dollycli closes.
 
-## Open question
+## Open questions
 
-Do the schema routes go in the first step?
+Two choices are yours. Both have a recommendation.
 
-- **Recommended: no.** Build the job store, the routes above and the `scim` template first. Add the schema as a second step once the store exists. The schema shape is a pure guess without a real answer.
-- **Yes:** also `GET` and `PATCH` of `jobs/{id}/schema`, with a default `scim` schema (users and groups mappings). Then a SCIM provisioning setup works end to end. It is a bigger step.
+1. **How far in this round?**
+   - **Recommended: A, B and C.** A job that is started with credentials really provisions to the endpoint of the user. This is what makes the feature worth having, and the pieces depend on each other.
+   - A only: credentials and schema, with no run. It makes the API complete, and still nothing runs.
+   - A to D: also a built-in SCIM server. The most useful for a quick test, and the largest.
+2. **Where do the token and the run results live?**
+   - **Recommended: in memory only, and the schema in the journal.** The token and the runs are gone after a restart, and the tool sets the secrets again (as a client secret is shown once). No credential is written to disk.
+   - In the journal, with the token: survives a restart, but a token is in `state.jsonl` for good.
+
+Also, **the run interval**: recommended is `schedule.interval` for the job (`PT40M` by default, as the real one), and a setting `--sync-interval` that overrides it for a test (for example `5s`), plus the manual trigger. Say if you want something else.
 
 ## Report at the end
 
-Will say what was checked against the real Graph (nothing, because of the 401), what is a guess, and what was left out.
+Will say what was checked against the real Graph (nothing, because of the 401), which Learn pages were read for each shape, what is a guess, and what was left out.
