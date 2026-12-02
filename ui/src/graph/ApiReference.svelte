@@ -7,6 +7,7 @@
   import Icon from "../lib/Icon.svelte";
   import Markdown from "../lib/Markdown.svelte";
   import { apiDocs } from "./docs.svelte";
+  import ModelExplorer from "./ModelExplorer.svelte";
   import OperationDetail from "./OperationDetail.svelte";
   import QueryOptionsGuide from "./QueryOptionsGuide.svelte";
   import { buildPages, type Node } from "./reference";
@@ -35,8 +36,15 @@
   const groups = $derived([
     { title: "", pages: pages.filter((p) => p.group === "start") },
     { title: "Resources", pages: pages.filter((p) => p.group === "") },
-    { title: "Using the API", pages: pages.filter((p) => p.group === "usage") },
+    // the page Models has a menu of its own: one entry for each model
+    { title: "Using the API", pages: pages.filter((p) => p.group === "usage" && p.id !== "models") },
   ]);
+  const models = $derived(docs?.models ?? []);
+  const modelsPage = $derived(pages.find((p) => p.id === "models"));
+  // the model that the page Models shows: the one in the address, or the first
+  // (the address can name a type, such as passwordProfile: then no model is open)
+  const isType = $derived(!!docs?.types?.some((t) => t.name === openKey));
+  const openModel = $derived(pageId === "models" && !isType ? (models.find((m) => m.name === openKey) ?? models[0])?.name : "");
 
   const toggle = (key: string, isOpen: boolean) => route.go("api", current.id, isOpen ? "" : key);
 
@@ -74,6 +82,17 @@
         </nav>
       {/if}
     {/each}
+    <!-- the models: a sub-menu with one entry for each, and each opens its model (#/api/models/user) -->
+    {#if modelsPage && models.length}
+      <nav aria-label="Models" class="models">
+        <a href={route.href("api", "models")} class="head" aria-current={!showUnsupported && pageId === "models" ? "page" : undefined}>
+          <span>Models</span>
+        </a>
+        {#each models as m (m.name)}
+          <a href={route.href("api", "models", m.name)} class="sub mono" aria-current={!showUnsupported && openModel === m.name ? "page" : undefined}>{m.name}</a>
+        {/each}
+      </nav>
+    {/if}
     <nav aria-label="Other">
       {#if unsupported.length}
         <a href={route.href("api", "unsupported")} aria-current={showUnsupported ? "page" : undefined}>
@@ -113,6 +132,7 @@
 
       {#if isGuide(current)}
         {#if current.id === "query-options"}<QueryOptionsGuide {docs} open={openKey} />{/if}
+        {#if current.id === "models"}<ModelExplorer {docs} open={openKey} job={route.segments[3] ?? ""} />{/if}
       {:else}
       {#each current.sections as section (section.title)}
         <section>
@@ -160,6 +180,8 @@
   nav a:hover { background: var(--sunken); color: var(--text); }
   nav a[aria-current="page"] { background: var(--primary-soft); color: var(--primary); }
   nav a.none { opacity: 0.5; }
+  nav.models a.head { text-transform: none; }
+  nav.models a.sub { padding: 3px 10px 3px 24px; font-size: 12.5px; font-weight: 400; }
   nav + nav { margin-top: 16px; }
   .group { margin: 0 0 4px; padding: 0 10px; font-size: 11px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: var(--faint); }
   .count { font-size: 12px; font-weight: 400; color: var(--faint); font-variant-numeric: tabular-nums; }

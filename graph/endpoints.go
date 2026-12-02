@@ -103,6 +103,10 @@ type EndpointInfo struct {
 	// Schema is the schema of the objects that a call with $filter gives: user, group, and so on.
 	// filterProperties in the answer of the admin API has what Graph says about its properties.
 	Schema string `json:"schema,omitempty"`
+	// Returns is the model of what the call answers, for the link to the model explorer.
+	Returns *Returns `json:"returns,omitempty"`
+	// Takes is the model that the body of a POST (make) or a PATCH (change) takes.
+	Takes *Takes `json:"takes,omitempty"`
 	// GraphQuery and GraphHeaders are the query options and the headers that the description of
 	// Graph lists for the call. What dolly does not answer is the difference with Query.
 	GraphQuery   []string `json:"graphQuery,omitempty"`
@@ -188,6 +192,7 @@ func (s *Server) API() ([]EndpointInfo, []UnsupportedCall) {
 		if slices.Contains(e.Query, "$filter") && !strings.HasSuffix(e.Path, "/delta") && !strings.HasSuffix(e.Path, "/delta()") {
 			info.Schema = schemaOf[strings.SplitN(strings.TrimPrefix(e.Path, BasePath+"/"), "/", 2)[0]]
 		}
+		info.Returns, info.Takes = returnsOf(e.Method, e.Path), takesOf(e.Method, e.Path)
 		if h := s.stats.routes[e.Method+" "+e.Path]; h != nil {
 			last := h.Last
 			info.Calls, info.Errors, info.Last, info.LastStatus = h.Calls, h.Errors, &last, h.LastStatus

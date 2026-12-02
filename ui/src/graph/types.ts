@@ -194,6 +194,10 @@ export interface Endpoint {
   query?: string[]; // the query options that Dolly answers
   doc?: string; // the page of Microsoft Learn about the call
   schema?: string; // the schema of the objects, for the properties of $filter
+  /** The model of what the call answers: a list of it (many), or one. It links to the model explorer. */
+  returns?: { model: string; many?: boolean; delta?: boolean };
+  /** The model that the body of the call takes, and for which job (post or patch): the link to the model explorer. */
+  takes?: { model: string; use: "post" | "patch" };
   graphQuery?: string[]; // the query options that the description of Graph lists for the call
   graphHeaders?: string[];
   /** The key of the page of the reference that the call is on. The server sets it from the markdown files. */
@@ -291,8 +295,71 @@ export interface ApiDocs {
   filterProperties: Record<string, FilterProperty[]>;
   /** For a directory object (user, group, servicePrincipal): the rules of Graph for each property. */
   filterRules: Record<string, FilterRule[]>;
+  /** The kinds of object, with their properties and links: the model explorer. */
+  models: Model[];
+  /** The types that the properties of the models are made of, and what those are made of. */
+  types: TypeModel[];
   /** The version of dollycli that the file of the static reference describes (only in that file). */
   version?: string;
+}
+
+/** One property of a model, and what a call can do with it. */
+export interface ModelProperty {
+  name: string;
+  type: string;
+  readOnly?: boolean;
+  nullable?: boolean;
+  /** A call with no $select gives it. */
+  default?: boolean;
+  /** The operators that Graph takes in $filter. */
+  filter?: string;
+  /** "required": the create call needs it. "accepted": it takes it. */
+  create?: "required" | "accepted";
+  /** The call that changes an object takes it. */
+  update?: boolean;
+  /** A call takes it and dollycli does not keep it (a password). */
+  notKept?: boolean;
+  /** The complex type or the list of values that it is made of: the page can open it (see ApiDocs.types). */
+  ref?: string;
+  /** What dollycli does with it that the type does not say. */
+  note?: string;
+}
+
+/** A property of a complex type. */
+export interface TypeProperty {
+  name: string;
+  type: string;
+  ref?: string;
+  nullable?: boolean;
+}
+
+/** A type that a property is made of: a complex type (passwordProfile) with properties of its own, or an enum with its values. */
+export interface TypeModel {
+  name: string;
+  kind: "complex" | "enum";
+  values?: string[];
+  properties?: TypeProperty[];
+}
+
+/** A link from a model to another model, with the calls of dollycli on it. */
+export interface ModelRelation {
+  name: string;
+  type: string;
+  many?: boolean;
+  calls?: string[];
+}
+
+/** A kind of object (a user, a group), with its properties and links. */
+export interface Model {
+  name: string;
+  base?: string;
+  /** The first part of the paths of its calls, and the page of the reference. */
+  resource?: string;
+  required?: string[];
+  properties: ModelProperty[];
+  relations: ModelRelation[];
+  /** What Graph lists and dollycli does not serve. */
+  other?: string[];
 }
 
 export interface UnsupportedCall {

@@ -270,12 +270,15 @@ func (g *Group) setFields(set map[string]any) {
 	}
 }
 
+// groupFixed are the properties that a group takes when it is made, and never changes.
+var groupFixed = []string{"groupTypes", "isAssignableToRole"}
+
 // UpdateGroup changes properties of a group. As in Graph, a group cannot change
 // its groupTypes or isAssignableToRole after it is made, and membershipRule is
 // only for a group with dynamic membership. The members and the owners change with
 // their own calls, not here.
 func (w *World) UpdateGroup(id string, props map[string]any, a Actor) *apiError {
-	for _, fixed := range []string{"groupTypes", "isAssignableToRole"} {
+	for _, fixed := range groupFixed {
 		if _, has := props[fixed]; has {
 			return badRequest("The property '%s' cannot be changed after the group is made.", fixed)
 		}

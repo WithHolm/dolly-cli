@@ -71,6 +71,7 @@ func (s *Server) APIDocsWith(values ExampleValues) map[string]any {
 	if unsupported == nil {
 		unsupported = []UnsupportedCall{}
 	}
+	models := buildModels(endpoints)
 	return map[string]any{
 		"endpoints": endpoints, "unsupported": unsupported, "options": QueryOptions,
 		// the pages of the reference, from the markdown files
@@ -79,6 +80,10 @@ func (s *Server) APIDocsWith(values ExampleValues) map[string]any {
 		"filterForms": api.FilterFormsWith(values), "searchForm": api.SearchDocWith(values), "filterProperties": filterProperties(endpoints),
 		// for a directory object, what each operator needs on each property, and what sorts: Microsoft's tables
 		"filterRules": filterRules(endpoints),
+		// the kinds of object, with the properties and the links (the model explorer)
+		"models": models,
+		// the types that their properties are made of: passwordProfile, assignedLicense, and the lists of values
+		"types": buildTypes(models),
 	}
 }
 

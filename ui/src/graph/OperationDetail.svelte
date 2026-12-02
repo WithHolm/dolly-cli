@@ -7,6 +7,7 @@
   import { exampleBase, exampleToken, site } from "../lib/site";
   import { statusTone } from "../lib/format";
   import FilterProperties from "./FilterProperties.svelte";
+  import { modelOf } from "./models";
   import { curlFor, displayPath, exampleCurl, exampleRequest, isDirectory, missingOptions, nodeKey, resourceOf, statusText, type Node } from "./reference";
   import type { ApiDocs } from "./types";
 
@@ -64,6 +65,34 @@
     {/if}
   </div>
   <p class="summary">{e.summary}</p>
+  {#snippet modelLink(name: string, job: string, label = name)}
+    {#if modelOf(docs.models ?? [], name)}<a class="model-link mono" href={route.href("api", "models", name, job)} title="Open the model {name}: every property, and what a call does with it">{label}</a>{:else}<span class="mono">{label}</span>{/if}
+  {/snippet}
+  {#if e.returns}
+    <!-- what the call answers: the shape, and a link to the model of its objects (the properties are there) -->
+    {@const r = e.returns}
+    <div class="shape">
+      <span class="label">Returns</span>
+      <pre><code>{#if r.many}{"{"}
+  "@odata.context": "…",
+  "value": [ {@render modelLink(r.model, "get")}, … ]{#if r.delta},
+  "@odata.nextLink" | "@odata.deltaLink": "…"{/if}
+{"}"}{:else}{"{"}
+  "@odata.context": "…",
+  …the properties of a {@render modelLink(r.model, "get")}
+{"}"}{/if}</code></pre>
+    </div>
+  {/if}
+  {#if e.takes}
+    <!-- what the call takes in its body -->
+    {@const k = e.takes}
+    <div class="shape">
+      <span class="label">Body</span>
+      <pre><code>{"{"}
+  …the properties of a {@render modelLink(k.model, k.use)} that this call takes
+{"}"}</code></pre>
+    </div>
+  {/if}
   {#if node.family}
     <p class="family"><code>{`{${node.family.param}}`}</code> is one of: {#each node.family.names as n, i (n)}<code>{n}</code>{i < node.family.names.length - 1 ? ", " : ""}{/each}</p>
   {/if}
@@ -174,6 +203,10 @@
   .line { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
   .url { margin-right: 4px; overflow-wrap: anywhere; }
   .summary { margin-top: 10px; max-width: 80ch; }
+  .shape { margin-top: 8px; }
+  .shape .label { display: block; margin-bottom: 2px; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .shape pre { margin: 0; padding: 8px 10px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); overflow-x: auto; }
+  .model-link { color: var(--primary); font-weight: 600; text-decoration: underline; }
   .notes { margin-top: 6px; }
   .usage { margin-top: 8px; display: grid; gap: 6px; }
   .usage .form { display: grid; grid-template-columns: minmax(0, 28rem) minmax(0, 1fr) auto; gap: 2px 16px; align-items: start; }

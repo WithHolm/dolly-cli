@@ -26,5 +26,6 @@ To use the Microsoft Graph PowerShell module or an SDK with dollycli, see [Sign-
 #### How to use the API
 
 - [Query options](/api/query-options) says what `$filter`, `$select`, `$orderby`, `$search`, and the other options do. It also says what an advanced query is.
+- [Models](/api/models) shows every property of a user, a group, and the other objects. It says what each call takes, and how the models link.
 - [Batch](/api/$batch) sends many calls in one request.
 - [Metadata](/api/$metadata) is the description of the types of Graph.
