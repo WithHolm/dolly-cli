@@ -86,6 +86,6 @@ func membersList(env Env, b GroupMembers, transitive, count bool) http.HandlerFu
 			_, _ = io.WriteString(w, strconv.Itoa(len(items)))
 			return
 		}
-		ServeList(w, r, env, items, ListOptions{Extra: []string{"@odata.type"}})
+		ServeList(w, r, env, items, ListOptions{Extra: []string{"@odata.type"}, Context: "directoryObjects"})
 	}
 }

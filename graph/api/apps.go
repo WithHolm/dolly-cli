@@ -111,7 +111,7 @@ func (a servicePrincipals) Register(r *Router) {
 				WriteError(w, NotFound("servicePrincipal", req.PathValue("id")))
 				return
 			}
-			ServeList(w, req, env, items, ListOptions{})
+			ServeList(w, req, env, items, ListOptions{Context: "appRoleAssignments"})
 		})
 
 	// The two sides of an app role assignment: the principal (what a service principal may do with other
@@ -124,7 +124,7 @@ func (a servicePrincipals) Register(r *Router) {
 				WriteError(w, NotFound("servicePrincipal", req.PathValue("id")))
 				return
 			}
-			ServeList(w, req, env, items, ListOptions{})
+			ServeList(w, req, env, items, ListOptions{Context: "appRoleAssignments"})
 		})
 	assign := func(asResource bool) http.HandlerFunc {
 		return func(w http.ResponseWriter, req *http.Request) {

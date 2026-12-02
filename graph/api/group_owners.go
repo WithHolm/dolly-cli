@@ -21,7 +21,7 @@ func registerOwners(groups *Scope, env Env, b GroupOwners) {
 				WriteError(w, NotFound("group", r.PathValue("id")))
 				return
 			}
-			ServeList(w, r, env, items, ListOptions{Extra: []string{"@odata.type"}})
+			ServeList(w, r, env, items, ListOptions{Extra: []string{"@odata.type"}, Context: "directoryObjects"})
 		})
 	s.Handle("POST", "/$ref", "Make a user or an app an owner of a group. A group cannot be an owner. Says 400 when it is an owner already.", nil,
 		func(w http.ResponseWriter, r *http.Request) {

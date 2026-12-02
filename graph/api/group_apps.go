@@ -19,6 +19,6 @@ func registerGroupApps(groups *Scope, env Env, b GroupApps) {
 				WriteError(w, NotFound("group", r.PathValue("id")))
 				return
 			}
-			ServeList(w, r, env, items, ListOptions{})
+			ServeList(w, r, env, items, ListOptions{Context: "appRoleAssignments"})
 		})
 }

@@ -37,7 +37,7 @@ func registerManager(users *Scope, env Env, b UserManagers) {
 				WriteError(w, e)
 				return
 			}
-			WriteJSON(w, http.StatusOK, SelectFields(o, SplitList(r.URL.Query().Get("$select")), []string{"@odata.type"}))
+			WriteJSON(w, http.StatusOK, one("directoryObjects", o, r, nil, []string{"@odata.type"}, ""))
 		})
 	m.Handle("PUT", "/$ref", "Make a user the manager of this user. Needs @odata.id in the body. Says 400 for a user that would manage themself, or for a loop (the manager reports to this user). Gives 204.", nil,
 		func(w http.ResponseWriter, r *http.Request) {
@@ -60,7 +60,7 @@ func registerManager(users *Scope, env Env, b UserManagers) {
 				WriteError(w, NotFound("user", r.PathValue("id")))
 				return
 			}
-			ServeList(w, r, env, items, ListOptions{Extra: []string{"@odata.type"}})
+			ServeList(w, r, env, items, ListOptions{Extra: []string{"@odata.type"}, Context: "directoryObjects"})
 		})
 	d.Handle("GET", "/$count", "Count the users that have this user as their manager. Needs ConsistencyLevel: eventual.", nil,
 		func(w http.ResponseWriter, r *http.Request) {
